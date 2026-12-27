@@ -39,13 +39,14 @@ function mfdSize(){const d=$('deck'),W=d.clientWidth,H=d.clientHeight,c=$('mfd')
 MF.rd=m=>Math.pow(clamp(m/1500,0,1),.72)*MF.rr;
 const rpos=(x,D)=>{const a=-Math.PI/2+clamp(Math.atan2(x,Math.max(D,30))*1.5,-MF.A*.95,MF.A*.95),d=MF.rd(D);return[MF.rx+Math.cos(a)*d,MF.ry+Math.sin(a)*d]};
 function mfd(){if(!mfdSize())return;const now=performance.now(),dt=Math.min(.1,(now-MF.t)/1000);if(dt<.030&&!window.__stop)return;MF.t=now;
- const g=MF.g,{q,s,W,H,x0,y0,w,h,th,nar}=MF,z=v=>Math.max(12,v*s),bl=Math.sin(G.t*12)>-.1,en=alive(),near=en.some(e=>e.near),inc=G.mi.some(m=>m.foe),full=G.gauge>=60;
+ const g=MF.g,{q,s,W,H,x0,y0,w,h,th,nar}=MF,z=v=>Math.max(12,v*s),bl=Math.sin(G.t*12)>-.1,en=foes(),near=en.some(e=>e.near),inc=G.mi.some(m=>m.foe),full=G.gauge>=60;
  g.setTransform(q,0,0,q,0,0);g.drawImage(MF.bg,0,0,W,H);g.textBaseline='middle';g.lineJoin='round';
  // 上段：戦況と警告灯
  if(!nar){const y=y0+5+th/2-1,b=G.en.find(e=>e.ty==='boss'),it=[['残敵',String(G.left+en.length)],['撃墜',G.kills],['命中率',G.keys?Math.round(G.hit/G.keys*100)+'%':'--'],['時間',String(G.playT/60|0).padStart(2,'0')+':'+String((G.playT|0)%60).padStart(2,'0')]];if(b)it[0]=['護衛',String(en.filter(e=>e!==b).length)];
   let x=x0+16*s;for(const[l,v]of it){mtx(g,l,x,y,z(13),CD,'left',700,JF);x+=g.measureText(l).width+7*s;mtx(g,v,x,y,z(18),CW);x+=Math.max(g.measureText(v).width,24*s)+20*s}
-  const N=STK(),bx0=x0+w-7-clamp(w*.082,66*s,104*s)*4-15-14*s,pr=Math.min(N,5),pw=G.aw>0?'覚醒 '+G.aw.toFixed(1):['機関砲','レーザー 1','レーザー 2','レーザー 最大'][G.pw];
-  if(bx0-x>228*s){let X=bx0;mtx(g,pw,X,y,z(14),G.aw>0?'#7fdcff':[CD,CG,'#ff7f9c','#c79bff'][G.pw],'right',900,JF);X-=Math.max(g.measureText(pw).width,78*s)+14*s;for(let i=pr;i--;){const on=i<Math.floor(G.stk/N*pr+1e-6);g.save();g.translate(X-(pr-1-i)*13*s,y);g.transform(1,0,-.3,1,0,0);g.fillStyle=on?CG:'#1b3239';g.fillRect(-9*s,-6*s,9*s,12*s);g.restore()}X-=pr*13*s+9*s;mtx(g,'連続',X,y,z(13),CD,'right',700,JF)}
+  // 補給機の状態と、この空域で呼べる残り回数
+  const te=tkr(),pw=!te||te.tk>3?(G.tkn>0?'待機':'なし'):te.tk<2?'接近中':te.tk<3?'接続中':'給油中',on=te&&te.tk<4,bx0=x0+w-7-clamp(w*.082,66*s,104*s)*4-15-14*s;
+  if(bx0-x>200*s){let X=bx0;mtx(g,pw,X,y,z(14),on?TKC:G.tkn>0?CG:CD,'right',900,JF);X-=Math.max(g.measureText(pw).width,44*s)+12*s;for(let i=TKN;i--;){g.save();g.translate(X-(TKN-1-i)*13*s,y);g.transform(1,0,-.3,1,0,0);g.fillStyle=i<G.tkn?CG:'#1b3239';g.fillRect(-9*s,-6*s,9*s,12*s);g.restore()}X-=TKN*13*s+9*s;mtx(g,'補給機',X,y,z(13),CD,'right',700,JF)}
   const wn=[['接近',near,AL,1],['ミサイル',inc,RE,1],['損傷',G.hp<=40,RE,0],['全弾発射',full,CG,0]],bw=clamp(w*.082,66*s,104*s);let bx=x0+w-7-bw*4-5*3;for(const[l,on,c,f]of wn){const lit=on&&(!f||bl);g.beginPath();g.roundRect(bx,y0+6,bw,th-6,3);g.fillStyle=lit?c:'#0a1418';g.fill();g.strokeStyle=on?c:'#2a4149';g.lineWidth=1;g.stroke();mtx(g,l,bx+bw/2,y,z(13),lit?'#0a0f10':on?c:'#58727a','center',900,JF);bx+=bw+5}}
  // レーダー
  if(!nar){const{rx,ry,rr,A,L}=MF,ph=G.t*1.5,sw=Math.sin(ph)*A*.97,dir=Math.sign(Math.cos(ph))||1;g.save();for(let i=0;i<16;i++){const a=-Math.PI/2+sw-dir*i*.028;if(Math.abs(a+Math.PI/2)>A)break;g.globalAlpha=.20*(1-i/16);g.fillStyle=CY;g.beginPath();g.moveTo(rx,ry);g.arc(rx,ry,rr,a-dir*.030,a,dir<0);g.fill()}g.globalAlpha=.9;g.strokeStyle='#c8f6ff';g.lineWidth=1.3;g.beginPath();g.moveTo(rx,ry);g.lineTo(rx+Math.sin(sw)*rr,ry-Math.cos(sw)*rr);g.stroke();g.restore();
@@ -54,12 +55,12 @@ function mfd(){if(!mfdSize())return;const now=performance.now(),dt=Math.min(.1,(
   mtx(g,'方位 '+String(Math.round(hdg)%360).padStart(3,'0'),L.x+L.w-10*s,L.y+MF.hd/2+1,z(13),CY,'right',600);
   {const nr=en.filter(e=>e.D!==undefined&&e.p>.01).sort((a,b)=>a.D-b.D)[0],t=G.lock,yy=L.y+MF.hd+12*s;for(const[lb,e,al,xx]of[['最接近',nr,'left',L.x+10*s],['目標',t,'right',L.x+L.w-10*s]]){mtx(g,lb,xx,yy,z(12),CD,al,700,JF);mtx(g,e?Math.round(e.D)+' m':'--',xx,yy+16*s,z(14),!e?CD:e===t&&al==='right'?RE:e.near?AL:CW,al)}}
   for(const m of G.mi)if(m.pp){const[x,y]=rpos(m.pp[0],-m.pp[2]);g.fillStyle=m.foe?RE:'#fff';g.beginPath();g.arc(x,y,m.foe?3:1.7,0,TAU);g.fill()}
-  for(const e of G.en){if(e.D===undefined||e.p<.01)continue;const[x,y]=rpos(e.x,e.D),B=e.ty==='boss',k=s*(B?1.25:1),c=e===G.lock||e.doom?RE:e.near||e.ace?AL:CG,vx=clamp((e.bk||0)*.7,-.8,.8);
+  for(const e of G.en){if(e.D===undefined||e.p<.01||e.tk>1)continue;const[x,y]=rpos(e.x,e.D),B=e.ty==='boss',k=s*(B?1.25:1),c=e.tk?TKC:e===G.lock||e.doom?RE:e.near?AL:CG,vx=clamp((e.bk||0)*.7,-.8,.8);
    if(e===G.lock){g.strokeStyle=RE;g.lineWidth=1.2;g.setLineDash([4,3]);g.beginPath();g.moveTo(rx,ry-8*s);g.lineTo(x,y);g.stroke();g.setLineDash([]);const r=(B?17:10)*s,o=r*.5;g.lineWidth=1.8;g.beginPath();for(const[i,j]of[[-1,-1],[1,-1],[1,1],[-1,1]]){g.moveTo(x+i*r,y+j*(r-o));g.lineTo(x+i*r,y+j*r);g.lineTo(x+i*(r-o),y+j*r)}g.stroke()}
    g.save();g.translate(x,y);g.rotate(vx);g.fillStyle=c;g.strokeStyle='#04090b';g.lineWidth=1;g.beginPath();if(B){for(const[i,j]of[[0,7],[4,1],[14,-3],[14,-6],[0,-5],[-14,-6],[-14,-3],[-4,1]])g.lineTo(i*k,j*k)}else for(const[i,j]of[[0,6],[5,-5],[0,-2.5],[-5,-5]])g.lineTo(i*k,j*k);g.closePath();g.fill();g.stroke();g.restore()}
   g.save();g.translate(rx,ry-1);g.scale(.13*s,.13*s);g.fillStyle='#fff';g.fill(MF.jet);g.restore()}
  // 通信：話している相手の表示と声の波形
- {const C=MF.C,on=G.say,y=C.y+MF.hd/2+1,n=MF.wv.length;for(let i=0;i<n;i++)MF.wv[i]=lerp(MF.wv[i],on&&G.state==='play'?(.25+.75*Math.random())*Math.sin((i+.5)/n*Math.PI):0,.35);const c=on?({'自機':'#d5f7e4','敵機':RE,'僚機':'#8fd8ff'}[on.w]||'#8fd8ff'):CD,ww=Math.min(84*s,C.w*.28),wx=C.x+C.w-10*s-ww;g.fillStyle=c;for(let i=0;i<n;i++){const v=Math.max(1,MF.wv[i]*MF.hd*.72);g.fillRect(wx+i*ww/n,y-v/2,ww/n*.55,v)}if(C.w>300)mtx(g,on?(on.w==='敵機'?'傍受：敵機':on.w==='自機'?'送信中':'受信：'+on.w):'待受中',wx-9*s,y,z(12.5),c,'right',700,JF)}
+ {const C=MF.C,on=G.say,y=C.y+MF.hd/2+1,n=MF.wv.length;for(let i=0;i<n;i++)MF.wv[i]=lerp(MF.wv[i],on&&G.state==='play'?(.25+.75*Math.random())*Math.sin((i+.5)/n*Math.PI):0,.35);const c=on?({'自機':'#d5f7e4','敵機':RE,'僚機':'#8fd8ff','補給機':TKC}[on.w]||'#8fd8ff'):CD,ww=Math.min(84*s,C.w*.28),wx=C.x+C.w-10*s-ww;g.fillStyle=c;for(let i=0;i<n;i++){const v=Math.max(1,MF.wv[i]*MF.hd*.72);g.fillRect(wx+i*ww/n,y-v/2,ww/n*.55,v)}if(C.w>300)mtx(g,on?(on.w==='敵機'?'傍受：敵機':on.w==='自機'?'送信中':'受信：'+on.w):'待受中',wx-9*s,y,z(12.5),c,'right',700,JF)}
  // 機体状態
  {const P=MF.R,hp=Math.max(0,G.hp);MF.hp=lerp(MF.hp,hp,.14);MF.ga=lerp(MF.ga,G.gauge/60,.25);const col=v=>v>.66?CG:v>.33?AL:RE,hc=col((hp-7)/100),y1=P.y+MF.hd,ph=P.h-MF.hd,hit=G.red>.05;
   let rx=P.x+10*s,rw=P.w-20*s;

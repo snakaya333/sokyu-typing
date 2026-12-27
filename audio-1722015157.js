@@ -1,7 +1,7 @@
 // 効果音とBGM（すべてWeb Audioで合成）
 window.SND={};
 // 音源はfetchではなく<script>で読む。zipを解凍してHTMLを直接開いた場合（file://）、fetchはブラウザに止められるため
-const sndFile=f=>new Promise((ok,ng)=>{const e=document.createElement('script');e.src=({"se": "snd/se-97ccf854b6.js", "se2": "snd/se2-5ba4974605.js", "bgm_aw": "snd/bgm_aw-b411bbc413.js", "bgm_s0": "snd/bgm_s0-2c9b3fed3e.js", "bgm_s1": "snd/bgm_s1-1e7897de7f.js", "bgm_s2": "snd/bgm_s2-d584967b54.js", "bgm_boss": "snd/bgm_boss-1e335fd4bb.js"})[f];e.onload=()=>{e.remove();ok()};e.onerror=()=>{e.remove();ng(Error(f))};document.head.appendChild(e)});
+const sndFile=f=>new Promise((ok,ng)=>{const e=document.createElement('script');e.src=({"se": "snd/se-97ccf854b6.js", "se2": "snd/se2-ab8175c475.js", "bgm_s0": "snd/bgm_s0-2c9b3fed3e.js", "bgm_s1": "snd/bgm_s1-1e7897de7f.js", "bgm_s2": "snd/bgm_s2-d584967b54.js", "bgm_boss": "snd/bgm_boss-1e335fd4bb.js"})[f];e.onload=()=>{e.remove();ok()};e.onerror=()=>{e.remove();ng(Error(f))};document.head.appendChild(e)});
 const sndBytes=n=>{const b=atob(SND[n]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);delete SND[n];return a.buffer};
 const A={on:true,ctx:null,n:0,st:0,
  init(){if(this.ctx){this.ctx.resume();this.load();return}try{const c=this.ctx=new(window.AudioContext||webkitAudioContext)();this.out=c.createGain();this.out.gain.value=this.on?.7:0;const k=c.createDynamicsCompressor();k.threshold.value=-9;k.ratio.value=6;k.attack.value=.004;k.release.value=.22;const pg=c.createGain(),sc=c.createWaveShaper(),cu=new Float32Array(1025);pg.gain.value=.5;for(let i=0;i<1025;i++)cu[i]=Math.tanh((i/512-1)*2)*.97;sc.curve=cu;this.out.connect(k).connect(pg).connect(sc).connect(c.destination);
@@ -40,20 +40,17 @@ const A={on:true,ctx:null,n:0,st:0,
  warn(){if(this.ok()){const t=this.ctx.currentTime;for(let i=0;i<4;i++)this.osc('square',i%2?880:1175,i%2?880:1175,.09,.09,t+i*.11)}},
  // 接近警報：低い「ビッ」と高い「ピッ」を重ねた2音。u（0〜1）が近さで、近いほど間隔が詰まる
  al:0,alert(u){if(!this.ok())return;const t=this.ctx.currentTime;if(t<this.al)return;this.al=t+.66-.42*u;for(let i=0;i<2;i++){const f=i?1480:1110,k=t+i*.085;this.osc('square',f,f,.10,.20,k,0,{lp:5200,at:.004});this.osc('sawtooth',f/4,f/4,.11,.17,k,0,{lp:1500,at:.004})}},
- up(n){if(this.ok()&&this.play('up',.85,{rate:.94+n*.07}))this.duck(.45,.7)},
- laser(pan,lv=0){if(!this.ok())return;const n=this.ctx.currentTime;if(this.lz&&n-this.lt<.09)this.lz.g.gain.setTargetAtTime(.12,n,.04);this.lt=n;if(this.play('laser',.55,{pan,rate:[1,1.16,1.02,.88][lv]}))this.lz=this.v[this.v.length-1];else this.osc('sawtooth',1900,160,.16,.25)},
- awake(){if(this.ok()){if(!this.play('awake',1.1))this.osc('sine',90,30,1,.8);this.duck(.15,.9)}},
- // 覚醒中だけ専用の曲に替え、元の曲は音を絞って流したまま待たせる
- aw(on){if(!this.ctx||on===!!this.as)return;const c=this.ctx,t=c.currentTime,m=this.mt.aw;if(on){if(!m||m==='wait')return;const s=c.createBufferSource(),g=c.createGain();s.buffer=m;s.loop=true;s.loopEnd=m.duration-.05;g.gain.value=1;s.connect(g).connect(this.mus);s.start(t+.5);this.as={s,g};this.cur?.g.gain.setTargetAtTime(0,t+.25,.08)}else{const a=this.as;this.as=null;a.g.gain.setTargetAtTime(0,t,.18);a.s.stop(t+1.2);if(this.cur&&!this.cur.off)this.cur.g.gain.setTargetAtTime(1,t+.1,.25)}},
+ // 補給機：飛来の合図、打鍵、接続の金属音と流れる燃料、満タンの知らせ
+ tk(k){if(!this.ok())return;const t=this.ctx.currentTime;if(k==='tick')this.osc('triangle',1320,1320,.05,.16,t);else if(k==='ok')for(let i=0;i<2;i++)this.osc('sine',[880,1320][i],[880,1320][i],.16,.16,t+i*.09);else if(this.play('tk'+k,{call:.75,dock:1,full:.8}[k]))this.duck(.5,k==='dock'?1.6:.8)},
  radio(){if(this.ok()){this.noise('bandpass',2400,2000,.09,.14,0,0,2);this.osc('sine',1300,1300,.05,.03)}},
  wind(v){if(!this.ctx)return;const t=this.ctx.currentTime;this.wg.gain.setTargetAtTime(v*.5,t,.4);if(this.eg){this.eg.gain.setTargetAtTime(v*1.5,t,.25);this.es.playbackRate.setTargetAtTime(.92+v*.9,t,.5)}},
  // BGM：曲ファイルを切り替えながら継ぎ目なく繰り返す（前後0.5秒は余白）
  LEN:{s0:46.82927437641723,s1:44.651156462585035,s2:43.636371882086166,boss:41.73913832199546},mb:.40,cur:null,mt:{},
  track(k){if(!this.ctx||this.mt[k])return;this.mt[k]='wait';sndFile('bgm_'+k).then(()=>this.ctx.decodeAudioData(sndBytes('bgm_'+k))).then(b=>{this.mt[k]=b}).catch(()=>{setTimeout(()=>{delete this.mt[k]},4000)})},
  stopM(f=.5){const c=this.cur;if(!c)return;this.cur=null;const t=this.ctx.currentTime;c.g.gain.cancelScheduledValues(t);c.g.gain.setTargetAtTime(0,t,f/3);c.s.stop(t+f*2)},
- music(on,boss,end){if(!this.ctx)return;if(end){this.stopM(1);if(this.as)this.aw(false);return}
-  if(!on){if(this.cur&&!this.cur.off){this.cur.off=1;this.cur.g.gain.setTargetAtTime(0,this.ctx.currentTime,.08)}if(this.as)this.aw(false);return}
-  if(this.cur&&this.cur.off){this.cur.off=0;if(!this.as)this.cur.g.gain.setTargetAtTime(1,this.ctx.currentTime,.12)}
-  const k=boss?'boss':'s'+this.st;this.track(k);if(this.cur){this.track('aw');this.track('boss');if(this.st<2)this.track('s'+(this.st+1))}
+ music(on,boss,end){if(!this.ctx)return;if(end){this.stopM(1);return}
+  if(!on){if(this.cur&&!this.cur.off){this.cur.off=1;this.cur.g.gain.setTargetAtTime(0,this.ctx.currentTime,.08)}return}
+  if(this.cur&&this.cur.off){this.cur.off=0;this.cur.g.gain.setTargetAtTime(1,this.ctx.currentTime,.12)}
+  const k=boss?'boss':'s'+this.st;this.track(k);if(this.cur){this.track('boss');if(this.st<2)this.track('s'+(this.st+1))}
   const b=this.mt[k];if(!b||b==='wait'||(this.cur&&this.cur.k===k))return;const old=this.cur;this.stopM(boss?.25:1.2);
-  const c=this.ctx,t=c.currentTime+.03,s=c.createBufferSource(),g=c.createGain();s.buffer=b;s.loop=true;s.loopStart=.5;s.loopEnd=.5+this.LEN[k];g.gain.setValueAtTime(old&&!boss?0:1,t);if(old&&!boss)g.gain.linearRampToValueAtTime(1,t+1);if(this.as){g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(0,t)}s.connect(g).connect(this.mus);s.start(t,.5);this.cur={k,s,g,off:0}}};
+  const c=this.ctx,t=c.currentTime+.03,s=c.createBufferSource(),g=c.createGain();s.buffer=b;s.loop=true;s.loopStart=.5;s.loopEnd=.5+this.LEN[k];g.gain.setValueAtTime(old&&!boss?0:1,t);if(old&&!boss)g.gain.linearRampToValueAtTime(1,t+1);s.connect(g).connect(this.mus);s.start(t,.5);this.cur={k,s,g,off:0}}};
