@@ -1,7 +1,7 @@
 // 効果音とBGM（すべてWeb Audioで合成）
 window.SND={};
 // 音源はfetchではなく<script>で読む。zipを解凍してHTMLを直接開いた場合（file://）、fetchはブラウザに止められるため
-const sndFile=f=>new Promise((ok,ng)=>{const e=document.createElement('script');e.src=({"se": "snd/se-97ccf854b6.js", "se2": "snd/se2-b461d667f4.js", "bgm_aw": "snd/bgm_aw-b411bbc413.js", "bgm_s0": "snd/bgm_s0-2c9b3fed3e.js", "bgm_s1": "snd/bgm_s1-1e7897de7f.js", "bgm_s2": "snd/bgm_s2-d584967b54.js", "bgm_boss": "snd/bgm_boss-1e335fd4bb.js"})[f];e.onload=()=>{e.remove();ok()};e.onerror=()=>{e.remove();ng(Error(f))};document.head.appendChild(e)});
+const sndFile=f=>new Promise((ok,ng)=>{const e=document.createElement('script');e.src=({"se": "snd/se-97ccf854b6.js", "se2": "snd/se2-5ba4974605.js", "bgm_aw": "snd/bgm_aw-b411bbc413.js", "bgm_s0": "snd/bgm_s0-2c9b3fed3e.js", "bgm_s1": "snd/bgm_s1-1e7897de7f.js", "bgm_s2": "snd/bgm_s2-d584967b54.js", "bgm_boss": "snd/bgm_boss-1e335fd4bb.js"})[f];e.onload=()=>{e.remove();ok()};e.onerror=()=>{e.remove();ng(Error(f))};document.head.appendChild(e)});
 const sndBytes=n=>{const b=atob(SND[n]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);delete SND[n];return a.buffer};
 const A={on:true,ctx:null,n:0,st:0,
  init(){if(this.ctx){this.ctx.resume();this.load();return}try{const c=this.ctx=new(window.AudioContext||webkitAudioContext)();this.out=c.createGain();this.out.gain.value=this.on?.7:0;const k=c.createDynamicsCompressor();k.threshold.value=-9;k.ratio.value=6;k.attack.value=.004;k.release.value=.22;const pg=c.createGain(),sc=c.createWaveShaper(),cu=new Float32Array(1025);pg.gain.value=.5;for(let i=0;i<1025;i++)cu[i]=Math.tanh((i/512-1)*2)*.97;sc.curve=cu;this.out.connect(k).connect(pg).connect(sc).connect(c.destination);
@@ -40,8 +40,8 @@ const A={on:true,ctx:null,n:0,st:0,
  warn(){if(this.ok()){const t=this.ctx.currentTime;for(let i=0;i<4;i++)this.osc('square',i%2?880:1175,i%2?880:1175,.09,.09,t+i*.11)}},
  // 接近警報：低い「ビッ」と高い「ピッ」を重ねた2音。u（0〜1）が近さで、近いほど間隔が詰まる
  al:0,alert(u){if(!this.ok())return;const t=this.ctx.currentTime;if(t<this.al)return;this.al=t+.66-.42*u;for(let i=0;i<2;i++){const f=i?1480:1110,k=t+i*.085;this.osc('square',f,f,.10,.20,k,0,{lp:5200,at:.004});this.osc('sawtooth',f/4,f/4,.11,.17,k,0,{lp:1500,at:.004})}},
- wingGun(pan){if(this.ok())this.play('gun',.20,{lp:5200,pan,rate:.9})},
- laser(pan){if(!this.ok())return;const n=this.ctx.currentTime;if(this.lz&&n-this.lt<.09)this.lz.g.gain.setTargetAtTime(.12,n,.04);this.lt=n;if(this.play('laser',.55,{pan}))this.lz=this.v[this.v.length-1];else this.osc('sawtooth',1900,160,.16,.25)},
+ up(n){if(this.ok()&&this.play('up',.85,{rate:.94+n*.07}))this.duck(.45,.7)},
+ laser(pan,lv=0){if(!this.ok())return;const n=this.ctx.currentTime;if(this.lz&&n-this.lt<.09)this.lz.g.gain.setTargetAtTime(.12,n,.04);this.lt=n;if(this.play('laser',.55,{pan,rate:[1,1.16,1.02,.88][lv]}))this.lz=this.v[this.v.length-1];else this.osc('sawtooth',1900,160,.16,.25)},
  awake(){if(this.ok()){if(!this.play('awake',1.1))this.osc('sine',90,30,1,.8);this.duck(.15,.9)}},
  // 覚醒中だけ専用の曲に替え、元の曲は音を絞って流したまま待たせる
  aw(on){if(!this.ctx||on===!!this.as)return;const c=this.ctx,t=c.currentTime,m=this.mt.aw;if(on){if(!m||m==='wait')return;const s=c.createBufferSource(),g=c.createGain();s.buffer=m;s.loop=true;s.loopEnd=m.duration-.05;g.gain.value=1;s.connect(g).connect(this.mus);s.start(t+.5);this.as={s,g};this.cur?.g.gain.setTargetAtTime(0,t+.25,.08)}else{const a=this.as;this.as=null;a.g.gain.setTargetAtTime(0,t,.18);a.s.stop(t+1.2);if(this.cur&&!this.cur.off)this.cur.g.gain.setTargetAtTime(1,t+.1,.25)}},
