@@ -59,42 +59,29 @@ fieldset{border:0;margin:0;padding:0;display:grid;grid-template-columns:4.2em mi
 <div id="load">読み込み中</div>
 </div>
 <style>
-#deck{position:relative;flex:none;height:clamp(146px,25vh,210px);padding:13px 14px 10px;background:linear-gradient(#262b2f,#14181b 22%,#0c0f11);z-index:3;color:var(--g);font-size:14px;font-weight:700}
-#deck::before{content:"";position:absolute;left:0;right:0;top:-15px;height:16px;background:#14181b;clip-path:polygon(0 100%,0 62%,16% 50%,30% 0,70% 0,84% 50%,100% 62%,100% 100%)}
-.pcd{height:100%;display:grid;grid-template-columns:minmax(150px,1fr) minmax(0,2.5fr) minmax(170px,1fr);gap:2px;background:#3f6b66;border:2px solid #05080a;outline:1px solid #4a5258;border-radius:7px;overflow:hidden}
-.pcd>section{position:relative;background:#041518;padding:7px 11px;overflow:hidden}
-.pcd h3{margin:0;font-size:13px;font-weight:700;line-height:1.3;color:var(--g)}
-#rad{position:absolute;inset:24px 6px 4px;width:calc(100% - 12px);height:calc(100% - 28px)}
-.com{display:flex;flex-direction:column}
-#log{flex:1;min-height:0;margin:3px 0 0;padding:0 4px 0 0;list-style:none;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#3f6b66 transparent;display:flex;flex-direction:column;gap:5px;user-select:text;-webkit-user-select:text}
+#deck{position:relative;flex:none;height:clamp(176px,29vh,280px);background:#0b0d0e;z-index:3}
+#deck::before{content:"";position:absolute;left:0;right:0;top:-15px;height:16px;background:linear-gradient(#3a4043,#2b3033);clip-path:polygon(0 100%,0 62%,16% 50%,30% 0,70% 0,84% 50%,100% 62%,100% 100%)}
+#mfd{position:absolute;inset:0;width:100%;height:100%;display:block}
+#log{position:absolute;margin:0;padding:0 4px 0 0;list-style:none;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#335660 transparent;display:flex;flex-direction:column;gap:5px;user-select:text;-webkit-user-select:text;font-size:14px;font-weight:700}
 #log li:first-child{margin-top:auto}
 #log li{flex:none;max-width:100%;align-self:flex-start;display:flex;gap:9px;align-items:baseline}
-#log b{flex:none;width:3.2em;font-size:13px;line-height:1.3}#log time{order:3;flex:none;font:500 13px var(--num);color:#8fb3ae}
-#log p{margin:0;padding:3px 11px 4px;background:#0f3a3c;color:#fff;font-size:clamp(15px,1.5vw,17px);line-height:1.35;border-radius:2px 9px 9px 9px;min-height:1.75em}
-#log .twr b{color:#8fd8ff}#log .twr p{background:#12395a}#log .foe b{color:#ff8a7a}#log .foe p{background:#5a1a14}
-#log .me{align-self:flex-end;flex-direction:row-reverse}#log .me b{width:auto}#log .me p{background:#d5f7e4;color:#04211a;border-radius:9px 2px 9px 9px}
+#log b{flex:none;width:3.2em;font-size:13px;line-height:1.3}#log time{order:3;flex:none;font:500 13px var(--num);color:#8fb0b6}
+#log p{margin:0;padding:3px 12px 4px;color:#fff;font-size:clamp(15px,1.5vw,18px);line-height:1.35;min-height:1.75em;background:#15405e;border-left:3px solid #66d5ea;clip-path:polygon(0 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%)}
+#log .twr b,#log .wing b{color:#8fd8ff}#log .wing p{background:#124a4c;border-color:#7df0a8}#log .wing b{color:#7df0a8}#log .foe b{color:#ff8a7a}#log .foe p{background:#5a1a14;border-color:#ff5140}
+#log .me{align-self:flex-end;flex-direction:row-reverse}#log .me b{width:auto;color:#eaf6f7}#log .me p{background:#d9eef0;color:#04161c;border-left:0;border-right:3px solid #fff;clip-path:polygon(0 0,100% 0,100% 100%,8px 100%,0 calc(100% - 8px))}
 #log li:not(:nth-last-child(-n+3)){opacity:.72}
-.st{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-content:center;align-items:center}
-.st svg{height:min(100px,14vh);width:auto;display:block}.st .b{display:grid;gap:9px}.st .b div>span{display:flex;justify-content:space-between;gap:6px;white-space:nowrap;font-size:13px}
-.bar{height:10px;background:#0a2c2c;border:1px solid var(--g);margin-top:3px}.bar i{display:block;height:100%;background:var(--g);transform-origin:0 0}
-.low #hpb{background:var(--r)}#gw.full{color:#ffe27a}#gw.full .bar{border-color:#ffe27a}#gw.full i{background:#ffe27a}
-@media(max-width:760px){.pcd{grid-template-columns:minmax(0,1.9fr) minmax(128px,1fr)}.pcd .rd{display:none}.st{grid-template-columns:1fr}.st svg{display:none}#log time{display:none}#log b{width:auto;font-size:13px}#log p{font-size:14px;padding:2px 8px 3px}.pcd>section{padding:5px 8px}#gt{letter-spacing:-.03em}#deck{padding:10px 8px 7px;height:clamp(112px,20vh,170px)}}
+@media(max-width:760px){#log time{display:none}#log b{width:auto}#log p{font-size:14px;padding:2px 9px 3px}#deck{height:clamp(120px,21vh,176px)}}
 </style>
-<div id="deck" hidden><div class="pcd">
-<section class="rd"><h3>レーダー</h3><canvas id="rad"></canvas></section>
-<section class="com"><h3>通信</h3><ol id="log" role="log" aria-label="通信"></ol></section>
-<section class="st"><svg viewBox="-56 -2 112 162" aria-hidden="true"><path id="sil" fill="#2c8f72" stroke="#a9ffd0" stroke-width="2" stroke-linejoin="round" d="M0 0L7 14L11 34L14 45L19 47L20 58L53 84L53 100L21 108L17 116L34 130L34 149L15 153L9 146L7 150L-7 150L-9 146L-15 153L-34 149L-34 130L-17 116L-21 108L-53 100L-53 84L-20 58L-19 47L-14 45L-11 34L-7 14Z"/></svg>
-<div class="b"><div><span>機体耐久<span id="hp">100%</span></span><div class="bar"><i id="hpb"></i></div></div><div id="gw"><span id="gt">全弾発射ゲージ</span><div class="bar"><i id="gb"></i></div></div></div></section>
-</div></div>
+<div id="deck" hidden><canvas id="mfd" role="img" aria-label="計器盤。レーダーと機体の状態"></canvas><ol id="log" role="log" aria-label="通信"></ol></div>
 <style>
 #kb{background:var(--ink);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));display:grid;gap:6px}#kb div{display:flex;gap:4px;justify-content:center}
 #kb button{flex:1 1 0;max-width:62px;height:46px;padding:0;border:0;background:#1d4552;font:600 20px var(--num)}#kb button:active{background:var(--r)}#kb .w{flex:2 1 0;max-width:110px;font:700 14px var(--jp);background:#0f2c36}
 </style>
 <div id="kb" hidden></div>
 <script src="three.min-170c6789f4.js"></script>
-<script src="vocab-917afe1296.js"></script><script src="words-8dc6b244bb.js"></script><script src="shaders-3a8d2719ae.js"></script><script src="models-ada00493ae.js"></script><script src="jet-da47f7e819.js"></script><script src="f35-450ffa2dda.js"></script><script src="foes-e7e02677e9.js"></script><script src="render-da6ee15c29.js"></script><script src="audio-a7522e1708.js"></script><script src="game-00a5c8fe57.js"></script>
+<script src="vocab-917afe1296.js"></script><script src="words-8dc6b244bb.js"></script><script src="shaders-3a8d2719ae.js"></script><script src="models-ada00493ae.js"></script><script src="jet-da47f7e819.js"></script><script src="f35-450ffa2dda.js"></script><script src="foes-e7e02677e9.js"></script><script src="render-da6ee15c29.js"></script><script src="audio-a7522e1708.js"></script><script src="mfd-35f447115d.js"></script><script src="game-22031ea05a.js"></script>
 <script>
-// 版 1.0：一式をPCに保存し、新しい版が届いたらタイトル画面のときに入れ替える
+// 版 1.1：一式をPCに保存し、新しい版が届いたらタイトル画面のときに入れ替える
 if('serviceWorker'in navigator&&location.protocol==='https:'||location.hostname==='localhost'){const old=navigator.serviceWorker.controller;let once=0;
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(old&&!once){once=1;location.reload()}});
  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>setInterval(()=>{if(r.waiting&&(!old||G.state==='title'))r.waiting.postMessage('go')},700)).catch(()=>{})}
