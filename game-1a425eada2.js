@@ -238,7 +238,7 @@ const GV={reset(){this.n=0;this.f=[];this.ms=0;this.c=0;this.cool=1;this.up=6},p
   X.ds=d;this.n=60;this.f=[];this.ms=0;this.c=0;this.cool=1.3;resize()}};GV.reset();
 $('bSnd').onclick=()=>{A.set(!A.on);store.set('snd',A.on);tog()};$('bFx').onclick=()=>{fx=!fx;store.set('fx',fx);tog()};$('bGfx').onclick=()=>{gfx=GQ[(GQ.indexOf(gfx)+1)%GQ.length];store.set('gfx',gfx);setQ()};G.showFps=store.get('fps',false);$('fps').hidden=!G.showFps;$('bFps').onclick=()=>{G.showFps=!G.showFps;store.set('fps',G.showFps);$('fps').hidden=!G.showFps;tog()};
 const rehint=()=>{for(const e of G.en)if(!e.doom&&!e.w.done&&e.w.show)e.w.reset();habitUI()};$('bHab').onclick=()=>{HB.on=!HB.on;store.set('habitOn',HB.on);rehint()};$('bHabR').onclick=()=>{HB.d={};HB.save();rehint()};
-$('bStart').onclick=$('bAgain').onclick=start;$('bResume').onclick=resume;$('bPause').onclick=pause;$('bQuit').onclick=$('bTitle').onclick=title;
+$('ver2').textContent='蒼穹タイピング　'+$('ver').textContent;$('bStart').onclick=$('bAgain').onclick=start;$('bResume').onclick=resume;$('bPause').onclick=pause;$('bQuit').onclick=$('bTitle').onclick=title;
 addEventListener('blur',()=>G.state==='play'&&pause());document.addEventListener('visibilitychange',()=>document.hidden&&G.state==='play'&&pause());
 let lt=0;function loop(t){const rd=(t-lt)/1000;lt=t;const d=clamp(rd||0,0,.05);
  if(G.state!=='pause')GV.tick(rd);

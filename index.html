@@ -52,6 +52,7 @@ h2{margin:0;font:900 clamp(30px,5vw,50px)/1.1 var(--jp)}
 .logo h1 span{display:block}.logo h1 .a{clip-path:polygon(-10% -10%,120% -10%,120% 28%,-10% 72%)}
 .logo h1 .b{position:absolute;inset:0;clip-path:polygon(-10% 75%,120% 31%,120% 120%,-10% 120%);transform:translateX(-.05em);color:#bfe6f4}
 .logo svg{position:absolute;left:-10%;top:0;width:190%;height:100%;overflow:visible;pointer-events:none}
+.vr{display:flex;align-items:center;gap:14px;margin-top:8px;min-height:24px;font:700 15px/1.3 var(--num),var(--jp);color:#e3f3f7;text-shadow:0 1px 6px #020c12,0 0 3px #020c12}#upd{min-height:44px;padding:0 18px;border:0;background:#ffd400;color:#1a1400;font:900 15px var(--jp);clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px)}#upd:hover{background:#ffe566}
 .logo p{margin:.5em 0 0;font:700 clamp(17px,min(2.3vw,4.2vh),30px)/1.2 var(--jp);letter-spacing:.3em;text-shadow:0 1px 8px #020c12}
 @media(prefers-reduced-motion:no-preference){.logo .a{animation:sa .7s cubic-bezier(.1,.8,.2,1) both}.logo .b{animation:sb .7s cubic-bezier(.1,.8,.2,1) both}.trail{stroke-dasharray:1 1;animation:tr .8s .25s cubic-bezier(.3,0,.2,1) both}.dock{animation:dk .6s .35s cubic-bezier(.1,.8,.2,1) both}.go i b{animation:ch 1.2s infinite}.go i b:nth-child(2){animation-delay:.15s}.go i b:nth-child(3){animation-delay:.3s}}
 @keyframes sa{from{transform:translateX(-.5em);opacity:0}}@keyframes sb{from{transform:translateX(.5em);opacity:0}}@keyframes tr{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@keyframes dk{from{transform:translateY(40px);opacity:0}}@keyframes ch{0%,60%,100%{opacity:.35}25%{opacity:1}}
@@ -70,10 +71,10 @@ fieldset{border:0;margin:0;padding:0}legend{padding:0;margin-bottom:7px;font-wei
 </style>
 <div id="cut"></div>
 <div id="title" hidden><div class="logo"><h1 aria-label="蒼穹タイピング"><span class="a" aria-hidden="true">蒼穹</span><span class="b" aria-hidden="true">蒼穹</span><svg viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="tg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1000" y2="0"><stop offset="0" stop-color="#ff5140" stop-opacity="0"/><stop offset=".25" stop-color="#ff5140"/><stop offset=".7" stop-color="#ffd9b8"/><stop offset="1" stop-color="#fff"/></linearGradient></defs><path class="trail" pathLength="1" d="M0 735L1000 92" fill="none" stroke="url(#tg)" stroke-width="3" vector-effect="non-scaling-stroke"/></svg></h1>
-<p>3D空戦タイピング</p></div>
+<p>3D空戦タイピング</p><div class="vr"><span id="ver">バージョン 1.4</span><button id="upd" hidden></button></div></div>
 <div class="dock"><div class="sel"><fieldset><legend>出題</legend><div class="seg" id="mode"><label><input type="radio" name="mode" id="m-ja" value="ja" checked><span>日本語</span></label><label><input type="radio" name="mode" id="m-en" value="en"><span>英単語</span></label><label><input type="radio" name="mode" id="m-ch" value="ch"><span>1文字</span></label></div><p id="modeN"></p></fieldset><fieldset><legend>難易度</legend><div class="seg" id="lv"><label><input type="radio" name="lv" id="l-0" value="0"><span>新人</span></label><label><input type="radio" name="lv" id="l-1" value="1" checked><span>熟練</span></label><label><input type="radio" name="lv" id="l-2" value="2"><span>撃墜王</span></label></div><p id="lvN"></p></fieldset><button class="go" id="bStart">発進<i aria-hidden="true"><b></b><b></b><b></b></i></button></div>
 <ul class="keys"><li><kbd>文字キー</kbd>打ち切るとミサイル発射</li><li><kbd>スペース</kbd>ゲージ満タンで全弾発射</li><li><kbd>Esc</kbd>狙いを選び直す</li><li class="pu"><b>ノーミス連続撃墜</b>僚機が参戦</li><li class="pu"><b>金色のエース機</b>落とすと覚醒</li><li id="best"></li></ul></div></div>
-<div class="scr" id="pause" hidden><h2>一時停止中</h2><div class="menu"><button class="go" id="bResume">再開</button><button class="sub" id="bQuit">タイトルへ戻る</button><p>打っている途中のEscで狙いを解除し、別の敵を選び直せます。狙っていないときのEscは一時停止と再開です。ローマ字は shi / si、chi / ti など、どちらの打ち方でも通ります。</p><p id="hab"></p><div class="two"><button class="sub" id="bHab">打ち方の学習 オン</button><button class="sub" id="bHabR">学習をリセット</button></div><p id="gpu"></p><button class="sub" id="bFps">fps表示 オフ</button><p class="cr">日本語の語彙は<a href="https://github.com/evanclan/OpenJLPT" target="_blank" rel="noopener">OpenJLPT</a>を加工して使用（<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>）。元データはJMdict（EDRDG）とJonathan WallerのJLPTリストなどです。</p></div></div>
+<div class="scr" id="pause" hidden><h2>一時停止中</h2><div class="menu"><button class="go" id="bResume">再開</button><button class="sub" id="bQuit">タイトルへ戻る</button><p>打っている途中のEscで狙いを解除し、別の敵を選び直せます。狙っていないときのEscは一時停止と再開です。ローマ字は shi / si、chi / ti など、どちらの打ち方でも通ります。</p><p id="hab"></p><div class="two"><button class="sub" id="bHab">打ち方の学習 オン</button><button class="sub" id="bHabR">学習をリセット</button></div><p id="gpu"></p><button class="sub" id="bFps">fps表示 オフ</button><p class="cr"><span id="ver2"></span><br>日本語の語彙は<a href="https://github.com/evanclan/OpenJLPT" target="_blank" rel="noopener">OpenJLPT</a>を加工して使用（<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>）。元データはJMdict（EDRDG）とJonathan WallerのJLPTリストなどです。</p></div></div>
 <div class="scr" id="over" hidden><h2 id="oT">作戦完了</h2><div class="res"><div id="rank">A</div><p id="oS"></p></div><div class="menu"><dl id="stats"></dl><button class="go" id="bAgain">もう一度発進</button><button class="sub" id="bTitle">タイトルへ戻る</button></div></div>
 <div id="load">読み込み中</div>
 </div>
@@ -98,12 +99,13 @@ fieldset{border:0;margin:0;padding:0}legend{padding:0;margin-bottom:7px;font-wei
 </style>
 <div id="kb" hidden></div>
 <script src="three.min-170c6789f4.js"></script>
-<script src="vocab-917afe1296.js"></script><script src="words-bd15bdc1de.js"></script><script src="shaders-be57358c77.js"></script><script src="models-ada00493ae.js"></script><script src="jet-e5cc6e5c3a.js"></script><script src="f35-567ac7cbee.js"></script><script src="foes-e7e02677e9.js"></script><script src="render-a82c0897d6.js"></script><script src="audio-4cd88a6e74.js"></script><script src="mfd-a6e5598a02.js"></script><script src="power-aac018e695.js"></script><script src="game-65978a4788.js"></script>
+<script src="vocab-917afe1296.js"></script><script src="words-bd15bdc1de.js"></script><script src="shaders-be57358c77.js"></script><script src="models-ada00493ae.js"></script><script src="jet-e5cc6e5c3a.js"></script><script src="f35-567ac7cbee.js"></script><script src="foes-e7e02677e9.js"></script><script src="render-a82c0897d6.js"></script><script src="audio-4cd88a6e74.js"></script><script src="mfd-a6e5598a02.js"></script><script src="power-aac018e695.js"></script><script src="game-1a425eada2.js"></script>
 <script>
-// 版 1.3：一式をPCに保存し、新しい版が届いたらタイトル画面のときに入れ替える
-if('serviceWorker'in navigator&&location.protocol==='https:'||location.hostname==='localhost'){const old=navigator.serviceWorker.controller;let once=0;
- navigator.serviceWorker.addEventListener('controllerchange',()=>{if(old&&!once){once=1;location.reload()}});
- navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>setInterval(()=>{if(r.waiting&&(!old||G.state==='title'))r.waiting.postMessage('go')},700)).catch(()=>{})}
+// 開いている間に新しい版が出たら、タイトルに更新ボタンを出す（開き直したときは自動で最新になる）
+if('serviceWorker'in navigator&&location.protocol==='https:'||location.hostname==='localhost'){const V='1.4',ID='13c81c00ab';let at=0;
+ navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>setInterval(()=>{if(r.waiting)r.waiting.postMessage('go')},1500)).catch(()=>{});
+ setInterval(async()=>{if(G.state!=='title'||document.hidden||Date.now()-at<60000)return;at=Date.now();try{const n=(await(await fetch('version.json?t='+at,{cache:'no-store'})).json()).version;if(n!==V){$('upd').textContent='バージョン '+n+' に更新する';$('upd').hidden=false}}catch{}},1000);
+ $('upd').onclick=()=>location.reload()}
 </script>
 </body>
 </html>
