@@ -23,7 +23,7 @@ const adv=(e,n)=>{for(let i=0;i<n&&!e.w.fin;i++){const c=e.w.rest[0];if(!c)break
 /* レーザー：0番は機関砲の砲口から、1・2番は当たった敵から隣の敵へ */
 const LZ=[];const spark=(e,c,n)=>{for(let i=0;i<n;i++){const q=gx();PX.add({x:e.x,y:e.y,z:e.z+4,vx:q[0]*90,vy:q[1]*90,vz:q[2]*90,w:.05,s:.4+e.D*.0008,s2:.1,l:.35,c:c.map(v=>v*.62),k:4,st:.06})}};
 const fireBeam=(i,e,n,from)=>Object.assign(LZ[i],{t:.13,e,n,from});
-const muzzle=()=>V3(F35.gun[0],F35.gun[1],F35.gun[2]-F35.CG).applyMatrix4(PL.matrixWorld);
+const muzzle=()=>V3(F22.gun[0],F22.gun[1],F22.gun[2]-F22.CG).applyMatrix4(PL.matrixWorld);
 function laser(e,n){const c=LZC[n];A.laser(clamp(e.x/300,-.6,.6),n);fireBeam(0,e,n,null);G.gun=.22;const m=muzzle();PX.add({x:m.x,y:m.y,z:m.z-.5,vx:0,vy:0,vz:0,w:0,s:1.7,s2:.6,l:.08,c:c.map(v=>v*.6),k:1});PX.add({x:e.x,y:e.y,z:e.z+5,vx:0,vy:0,vz:0,w:0,s:5+e.D*.02,s2:2,l:.12,c:c.map(v=>v*.55),k:1});spark(e,c,7)}
 function mkLaser(){for(let b=0;b<3;b++){const g=new THREE.BufferGeometry;g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(36),3));g.setAttribute('aA',new THREE.BufferAttribute(new Float32Array(12),1));g.setIndex([0,1,3,1,4,3,1,2,4,2,5,4,6,7,9,7,10,9,7,8,10,8,11,10]);
  const m=new THREE.Mesh(g,X.mat(GL.ribV,GL.ribF,{uRC:RGB(1,1,1)},{transparent:true,depthWrite:false,depthTest:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}));m.frustumCulled=false;m.renderOrder=7;m.visible=false;X.fx.add(m);LZ.push({m,g,t:0,e:null,n:0})}}
@@ -33,5 +33,5 @@ function beam(rd){for(const z of LZ){z.t-=rd;const on=z.t>0&&z.e&&PL.visible&&!G
 function powerSetup(){mkLaser();G.pw=G.stk=G.aw=G.awv=0}
 function powerStep(rd,d){if(G.aw>0&&G.state==='play'){G.aw=Math.max(0,G.aw-rd);if(!G.aw){G.awE=G.t;if(!G.end)say('自機','……戻ったか。続けるぞ。')}}if(G.demo||G.dead)G.aw=0;G.awv=lerp(G.awv||0,G.aw>0?1:0,1-Math.exp(-rd*(G.aw>0?9:4)));A.aw(G.aw>0&&G.state==='play');
  for(const m of PL.children)if(m.material?.uniforms.uAura)m.material.uniforms.uAura.value=G.awv*(.8+.2*Math.sin(G.t*9));X.fin.uniforms.uAw.value.set(G.awv,fx?G.awv:0);G.abM.uniforms.uAbC.value.setRGB(lerp(.35,.25,G.awv),lerp(.55,1.15,G.awv),lerp(1.4,2.3,G.awv));
- if(G.awv>.05&&PL.visible){for(let i=0;i<2;i++)if(R()<rd*60*G.awv){V0.set(R(-5.2,5.2),R(-.4,1),R(-5,6)).applyMatrix4(PL.matrixWorld);PX.add({x:V0.x,y:V0.y,z:V0.z,vx:R(-1,1),vy:R(-.5,2),vz:R(20,60),w:0,s:.07,s2:.03,l:R(.2,.45),c:[1.6,5,9],k:4,st:.05})}}
+ if(G.awv>.05&&PL.visible){for(let i=0;i<2;i++)if(R()<rd*60*G.awv){V0.set(R(-6.4,6.4),R(-.4,1),R(-5,7)).applyMatrix4(PL.matrixWorld);PX.add({x:V0.x,y:V0.y,z:V0.z,vx:R(-1,1),vy:R(-.5,2),vz:R(20,60),w:0,s:.07,s2:.03,l:R(.2,.45),c:[1.6,5,9],k:4,st:.05})}}
  beam(rd)}

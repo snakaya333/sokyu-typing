@@ -1,5 +1,5 @@
 // 敵機（オリジナルのデザイン）。自機と同じ部品（hull・pod・foil）で組む。zは機首先端からの距離
-{const M_=Mod.prototype,CG=F35.CG;
+{const M_=Mod.prototype,CG=F22.CG;
 // ノズル：二重の花弁、燃焼器の光
 M_.noz=function(x,y,z0,r0,l,mir=0){const N=72,T=Math.PI*2,pet=(a0,a1,z1,z2,te,ph,inv)=>Array.from({length:9},(_,i)=>{const t=i/8;return Array.from({length:N+1},(_,j)=>{const a=j/N*T,q=(j/N*12+ph)%1,tr=1-Math.abs(q*2-1),r=r0*(a0+(a1-a0)*t**1.4)-(1-tr)*.016*(inv?0:1)*r0;return[x-Math.cos(a)*r,y+Math.sin(a)*r,z1+(z2-z1)*t+te*tr*t]})}),c=(px,py,z)=>{const a=(Math.atan2(py-y,-(Math.abs(px)-x))/T*12+12.5)%1,e=Math.min(a,1-a);return e<.05?['#191817',.6,.6]:['#5a5551',.32,.88]};
  this.grid(pet(1.0,.80,z0,z0+l,l*.22,0),c,mir,1);this.grid(pet(.94,.76,z0,z0+l*.9,l*.2,.5,1),()=>['#2c211b',.7,.4],mir,0);

@@ -1,10 +1,10 @@
 // 計器盤：F-35の一枚ものの大型表示器を手本に、枠・レーダー・機体状態を1枚のキャンバスへ描く（通信文だけはHTML）
 const MF={c:null,g:null,bg:null,W:0,H:0,q:1,t:0,sw:0,wv:Array(28).fill(0),hp:100,ga:0};
 const CW='#eaf6f7',CY='#66d5ea',CD='#8fb0b6',CG='#7df0a8';
-{const half=[[0,-78],[2.9,-71.9],[5.5,-65.3],[8.8,-49.2],[9.5,-45.5],[11,-33.1],[19.2,-31.1],[20.4,-19.4],[21.3,-17.7],[53.6,5.6],[53.6,21.8],[20.1,30.9],[19.7,34.9],[23.9,43.5],[34.4,51.2],[34.3,68.4],[14.1,76.1],[14.1,68.8],[10.4,68.7],[9.2,53.4],[8.4,53.5],[7.3,56.8],[6,67.8],[0,67.4]];
+{const half=[[0.0,-79.5],[4.1,-68.5],[5.8,-60.6],[7.0,-51.5],[7.6,-39.9],[16.0,-32.3],[18.3,-8.1],[57.0,26.3],[57.0,36.3],[50.1,42.6],[25.6,50.7],[22.7,51.6],[37.5,64.5],[37.5,75.2],[23.7,79.5],[10.2,67.2],[10.1,49.9],[9.8,58.0],[5.7,62.2],[1.5,58.0],[1.0,50.7],[0.8,68.4],[0.0,69.3]];
  const P=(a,m)=>{const p=new Path2D;a.forEach(([x,y],i)=>i?p.lineTo(x,y):p.moveTo(x,y));if(m)a.slice().reverse().forEach(([x,y])=>p.lineTo(-x,y));p.closePath();return p};
- MF.jet=P(half,1);MF.can=P([[0,-53],[3,-49.6],[5.4,-42.6],[5.8,-31],[5,-21.2]],1);const f=[[14.6,25.2],[13.9,38.9],[15,59.6],[23.9,57.4],[23.9,43.3]];MF.fin=[P(f),P(f.map(([x,y])=>[-x,y]))];
- const l=new Path2D;for(const s of[-1,1])for(const a of[[[11,-33],[12,-14],[13.9,26]],[[21.3,-17.7],[19,8],[20.1,30.9]],[[48,2],[46,23.4]],[[23,21.6],[53.6,14]],[[8.4,53.5],[8.8,30],[7,6]],[[23.9,43.5],[14.4,46]]])a.forEach(([x,y],i)=>i?l.lineTo(s*x,y):l.moveTo(s*x,y));MF.lin=l;
+ MF.jet=P(half,1);MF.can=P([[0.0,-59.5],[3.6,-56.4],[4.7,-50.8],[5.0,-44.2],[4.3,-34.1],[2.5,-31.2]],1);const f=[[12.7,30.2],[25.3,41.7],[25.3,53.0],[12.3,65.0]];MF.fin=[P(f),P(f.map(([x,y])=>[-x,y]))];
+ const l=new Path2D;for(const s of[-1,1])for(const a of[[[7.6,-39.9],[8.4,-26.5],[8.6,-14.4],[8.4,26.4],[8.0,46.5]],[[17.9,-7.2],[16.2,23.0],[15.5,48.2]],[[21.2,-1.8],[55.4,28.5]],[[25.8,40.9],[38.2,36.8]],[[38.6,40.4],[49.9,36.5]],[[0.0,-14.4],[17.2,-14.4]],[[0.0,26.4],[16.0,26.4]]])a.forEach(([x,y],i)=>i?l.lineTo(s*x,y):l.moveTo(s*x,y));MF.lin=l;
  const m=new Path2D;m.moveTo(0,-13);m.quadraticCurveTo(2,-11,2,-8);for(const[x,y]of[[2,-3],[4.6,0],[2,0],[2,8],[5,12],[2,12],[-2,12],[-5,12],[-2,8],[-2,0],[-4.6,0],[-2,-3],[-2,-8]])m.lineTo(x,y);m.quadraticCurveTo(-2,-11,0,-13);MF.msl=m}
 // 角を落とした枠
 function cham(g,x,y,w,h,c){g.beginPath();g.moveTo(x+c,y);g.lineTo(x+w,y);g.lineTo(x+w,y+h-c);g.lineTo(x+w-c,y+h);g.lineTo(x,y+h);g.lineTo(x,y+c);g.closePath()}
@@ -68,7 +68,7 @@ function mfd(){if(!mfdSize())return;const now=performance.now(),dt=Math.min(.1,(
    const k=(R*2-17*s)/176;g.save();g.translate(cx+(hit&&fx?R*.04*Math.sin(G.t*70):0),cy+2*s);g.scale(k,k);
    // 傷んだ部位から黄、赤に変わる
    const zn=[[4,-80,60,115,100],[-60,35,120,50,82],[-60,-80,56,115,66],[-12,-80,24,60,50]];g.save();g.clip(MF.jet);const gr=g.createLinearGradient(-54,-78,54,76);gr.addColorStop(0,'#2f7d66');gr.addColorStop(1,'#123f38');g.fillStyle=gr;g.fillRect(-60,-80,120,160);for(const[x,y,a,b,m]of zn){const v=hp<m-45?2:hp<m?1:0;if(v){g.fillStyle=v>1?'#c93324':'#b98a12';g.fillRect(x,y,a,b)}}if(hit){g.globalAlpha=clamp(G.red,0,1)*.8;g.fillStyle='#ff6a55';g.fillRect(-60,-80,120,160);g.globalAlpha=1}
-   const ab=clamp(.35+(G.kick||0)*.6,0,1);g.fillStyle=`rgba(255,190,110,${ab})`;g.fillRect(-6,60,12,9);g.restore();
+   const ab=clamp(.35+(G.kick||0)*.6,0,1);g.fillStyle=`rgba(255,190,110,${ab})`;g.fillRect(-11,52,22,11);g.restore();
    g.lineWidth=1/k;g.strokeStyle='#eafff566';g.stroke(MF.lin);g.strokeStyle='#eafff5aa';for(const f of MF.fin)g.stroke(f);g.fillStyle='#e9c46a55';g.fill(MF.can);g.stroke(MF.can);g.lineWidth=1.5/k;g.strokeStyle='#eafff5';g.stroke(MF.jet);g.restore();
    rx=cx+R+14*s;rw=P.x+P.w-12*s-rx}
   // 右側：数値と全弾発射（ミサイル8発の絵が順に点く）

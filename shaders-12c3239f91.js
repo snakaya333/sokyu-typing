@@ -159,12 +159,12 @@ float ln(float x,float w){float f=abs(fract(x)-.5);float a=fwidth(x);return smoo
 float shd(float nl){if(uUseS<.5)return 1.;vec3 p=vS.xyz/vS.w*.5+.5;float s=0.,bi=mix(.0032,.0009,nl);if(uHQ>1.5){float a=6.283*fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584))));for(int i=0;i<16;i++){float r=sqrt((float(i)+.5)/16.)*uShPx*3.2,t=a+float(i)*2.39996;s+=step(p.z-bi,texture2D(uShD,p.xy+vec2(cos(t),sin(t))*r).r);}return s/16.;}
  for(int i=0;i<9;i++){vec2 o=vec2(float(i%3)-1.,float(i/3)-1.)*uShPx;s+=step(p.z-bi*1.4,texture2D(uShD,p.xy+o).r);}return s/9.;}
 // 塗装の図面：上面・下面・側面のどれを使うかを面の向きで選ぶ
-vec4 dtex(vec3 b,int k,float bias){if(k==0)return texture2D(uDT,vec2(b.x/12.+.5,b.z/16.),bias);if(k==1)return texture2D(uDB,vec2(b.x/12.+.5,b.z/16.),bias);return texture2D(uDS,vec2(b.z/16.,(vON.x>0.?0.:.5)+(3.4-b.y)*.1),bias);}
+vec4 dtex(vec3 b,int k,float bias){if(k==0)return texture2D(uDT,vec2(b.x/14.+.5,b.z/20.),bias);if(k==1)return texture2D(uDB,vec2(b.x/14.+.5,b.z/20.),bias);return texture2D(uDS,vec2(b.z/20.,(vON.x>0.?0.:.5)+(3.4-b.y)*.1),bias);}
 void main(){vec3 N=normalize(vN+vec3(0.,1e-5,0.));if(!gl_FrontFacing)N=-N;vec3 V=normalize(uCam-vP);vec3 o=vO/uPan;vec3 an=abs(vON);
  vec2 q=an.y>.5?o.xz:(an.x>.5?o.zy:o.xy);float ro=vM.x,me=vM.y;vec3 c=vC;float ao=vAO>1.5?vAO-2.:vAO;bool skin=uDec>.5&&vAO>1.5;
  vec4 g=texture2D(uN2,q*.11),g2=texture2D(uN2,vec2(q.x*.9,q.y*.06));float flake=0.;
  if(uGlass>.5){ao=1.;if(vAO<.19){c=vec3(.046,.053,.061);ro=.45;me=.1;}}
- if(skin){vec3 b=vO+uPiv;b.z+=7.8;int k=vON.y>.42?0:(vON.y<-.42?1:2);vec3 dc=dtex(b,k,0.).rgb;
+ if(skin){vec3 b=vO+uPiv;b.z+=9.9;int k=vON.y>.55?0:(vON.y<-.72?1:2);vec3 dc=dtex(b,k,0.).rgb;
   float gr=dtex(b,k,3.6).r;
   if(uHQ>1.5){const float e=.0045;vec3 e1=k==2?vec3(0.,e,0.):vec3(e,0.,0.);vec2 h0=vec2(dtex(b+e1,k,0.).r-dc.r,dtex(b+vec3(0.,0.,e),k,0.).r-dc.r);vec2 t0=vec2(dtex(b+e1*2.,k,0.).g-dc.g,dtex(b+vec3(0.,0.,2.*e),k,0.).g-dc.g);vec3 ax=normalize(k==2?vAy:vAx),az=normalize(vAz);float f=smoothstep(60.,14.,length(uCam-vP));vec2 d=(h0*.62-t0*.55)*f;
    vec4 mg=texture2D(uN2,q*3.1),m2=texture2D(uN2,q*.42);d+=(vec2(mg.r,mg.b)-.5)*.030*f+(vec2(m2.r,m2.g)-.5)*.022;N=normalize(N+ax*d.x+az*d.y);}
@@ -176,7 +176,7 @@ void main(){vec3 N=normalize(vN+vec3(0.,1e-5,0.));if(!gl_FrontFacing)N=-N;vec3 V
   c*=1.-.80*dc.r;ro=clamp(ro+(.5-dc.b)*.42+(mo-.5)*.16+gr*.25-ht*.05+(fl-.5)*.10,.26,.85);flake=1.;}
  else if(uDec<.5&&me<.85){float row=floor(q.y*.62);float pl=max(ln(q.y*.62,.006),ln(q.x*.85+fract(row*.37)*1.,.006));float rv=smoothstep(.10,.04,length(fract(q*vec2(6.,6.))-.5))*max(ln(q.y*.62,.06),ln(q.x*.85+fract(row*.37),.06));
  float pv=fract(sin(dot(vec2(row,floor(q.x*.85+fract(row*.37))),vec2(12.99,78.2)))*43758.5);c*=1.-.55*pl;c*=.93+.12*pv;c*=.86+.28*g.r;c*=1.-.25*smoothstep(.55,.8,g2.g)*(1.-an.y*.3);c*=1.-.25*rv;ro=clamp(ro+(g.g-.5)*.22+(pv-.5)*.08,.12,1.);}
- if(uDec>.5&&!skin&&uGlass<.5){vec3 b=vO+uPiv;b.z+=7.8;if(abs(b.x)<.62&&b.y>.12&&b.z>2.2&&b.z<5.25){c*=.42;ao*=.7;}}
+ if(uDec>.5&&!skin&&uGlass<.5){vec3 b=vO+uPiv;b.z+=9.9;if(abs(b.x)<.62&&b.y>.55&&b.z>2.42&&b.z<5.5){c*=.42;ao*=.7;}}
  if(uGold>0.){c=mix(c,vec3(1.,.50,.075)*(.40+1.1*c),uGold);me=mix(me,.85,uGold);ro=mix(ro,.27,uGold);}
  float nl=max(dot(N,uSun),0.),nv=max(dot(N,V),.03);vec3 H=normalize(uSun+V);float nh=max(dot(N,H),0.),a=ro*ro,a2=a*a,dd=nh*nh*(a2-1.)+1.;
  vec3 f0=mix(vec3(.045),c,me);if(skin)f0=mix(vec3(.05),c*1.9,.45);vec3 F=f0+(1.-f0)*p5(dot(H,V));float vis=.25/mix(nl*nv,.5*(nl+nv),a+.05);
@@ -191,7 +191,7 @@ void main(){vec3 N=normalize(vN+vec3(0.,1e-5,0.));if(!gl_FrontFacing)N=-N;vec3 V
  L+=c*vM.z*uPow;L+=blast(vP,N,.15)*(c*(1.-me*.6)+Fe*.25)*ao;
  if(uWin>.5){vec2 w=vec2(an.x>.5?vO.z:vO.x,vO.y);vec2 id=floor(w/vec2(3.4,4.2));float r=fract(sin(dot(id,vec2(41.3,289.1)))*43758.5);vec2 f=fract(w/vec2(3.4,4.2));L+=(1.-an.y)*step(.80,r)*step(.25,f.x)*step(f.x,.75)*step(.35,f.y)*step(f.y,.65)*vec3(1.,.72,.38)*3.2;}
  L+=uHit*vec3(3.,.7,.2);L+=uGold*vec3(.9,.42,.05)*(.10+.9*pow(1.-nv,2.));L+=uAura*vec3(.10,.55,1.5)*(.05+1.6*pow(1.-nv,2.6));
- if(uGlass>.5&&vAO>=.19){vec3 sharp=uHQ>1.5?min(textureLod(uEnv,R,.6).rgb,vec3(7.))*(1.-.6*uNight):en;float fr=.045+.955*p5(nv);vec3 gl=sharp*(fr+.13)*vec3(1.,.84,.56)+min(uSunC*nl*sh*a2/(3.1416*dd*dd)*.08,vec3(24.));float al=clamp(.36+fr,0.,1.);gl_FragColor=vec4(clamp(vec3(.020,.013,.005)*(uAmb+uSunC*.12)+gl/max(al,.05)*.9,0.,60.),al);return;}
+ if(uGlass>.5&&vAO>=.19){vec3 sharp=uHQ>1.5?min(textureLod(uEnv,R,.6).rgb,vec3(7.))*(1.-.6*uNight):en;float fr=.045+.955*p5(nv);vec3 gl=sharp*(fr+.19)*vec3(1.,.74,.38)+min(uSunC*nl*sh*a2/(3.1416*dd*dd)*.08,vec3(24.));float al=clamp(.40+fr,0.,1.);gl_FragColor=vec4(clamp(vec3(.075,.040,.010)*(uAmb+uSunC*.12)+gl/max(al,.05)*.9,0.,60.),al);return;}
  gl_FragColor=vec4(clamp(haze(L,vP-uCam),0.,60.),1.);}`;
 
 GL.fxV=`attribute vec4 iA,iB,iC,iD;varying vec2 vQ;varying vec4 vB,vCc;varying float vK,vZ;varying vec3 vP;varying vec2 vL;uniform vec3 uSun;
