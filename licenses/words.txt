@@ -1,0 +1,7 @@
+収録語（vocab-*.js）
+- 日本語：OpenJLPT https://github.com/evanclan/OpenJLPT を加工。CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
+  元データ：JMdict (EDRDG) https://www.edrdg.org/edrdg/licence.html 、Jonathan Waller's JLPT Resources
+  変更点：表記と読みだけを抜き出し、ゲームに向かない語を除外し、誤った読みを訂正。加工後のデータも同じ CC BY-SA 4.0 で配布します。
+- 英語：popular-english-words 1.0.2 (Tim Koop) https://github.com/tkoop/popular-english-words  ISC License から選んで使用
+  Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted, provided that the above copyright notice and this permission notice appear in all copies.
+  THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.

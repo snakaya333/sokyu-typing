@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>蒼穹タイピング</title>
+<meta name="description" content="F-35を後ろから見る3D空戦タイピングゲーム。敵機に付いた文字を打ち切ると、ミサイルが飛んで撃墜します。">
+<meta name="theme-color" content="#0a2a3a">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@500;600&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#04161c;--w:#fff;--g:#a9ffd0;--r:#ff5140;--jp:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic UI",Meiryo,sans-serif;--num:"Saira Semi Condensed","Arial Narrow",sans-serif}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;display:flex;flex-direction:column;background:#0a2a3a;color:var(--w);font:500 16px/1.55 var(--jp);overflow:hidden;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}:focus-visible{outline:3px solid #fff;outline-offset:2px}[hidden]{display:none!important}
+#stage{position:relative;flex:1;min-height:0;overflow:hidden}canvas{position:absolute;inset:0;width:100%;height:100%;display:block}#hudc{pointer-events:none}
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="cv" aria-label="ゲーム画面"></canvas><canvas id="hudc"></canvas>
+<style>
+#load{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;background:linear-gradient(#0d3f63,#5f9cc0 70%,#d9e6ea);font-weight:700;z-index:9}
+#hud{position:absolute;inset:0;pointer-events:none;text-shadow:0 0 5px #001018,0 1px 2px #001018;color:var(--g);font-size:14px;font-weight:700}
+#hud>div{position:absolute}#hud b{display:block;font:600 clamp(24px,3.6vw,38px)/1.05 var(--num);font-variant-numeric:tabular-nums;color:#fff}
+#hS{left:16px;top:12px}#hW{right:16px;top:64px;text-align:right}#cb{right:16px;top:96px;text-align:right}#hud #combo{font-size:clamp(38px,6vw,64px)}
+#bPause{position:absolute;right:12px;top:10px;z-index:3}
+#bPause,#tools button{min-height:44px;padding:0 14px;background:#04161c90;border:1px solid #ffffff70;font-weight:700;font-size:14px}
+#fps{position:absolute;left:16px;bottom:22px;z-index:3;font:600 15px var(--num),var(--jp);color:#fff;text-shadow:0 0 4px #001018,0 1px 2px #001018;pointer-events:none}
+#tools{position:absolute;right:12px;top:10px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;z-index:3}
+</style>
+<div id="hud" hidden><div id="hS">スコア<b id="score">0</b></div><div id="hW"><span id="wave"></span></div><div id="cb" hidden><b id="combo">0</b>コンボ</div>
+</div>
+<button id="bPause" hidden>一時停止</button>
+<div id="fps" hidden></div><div id="tools"><button id="bGfx">画質 自動</button><button id="bFx">ゆれ・閃光 オン</button><button id="bSnd">音 オン</button></div>
+<style>
+.scr{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;justify-content:center;gap:20px;padding:64px max(5vw,16px) 24px;overflow-y:auto;background:linear-gradient(90deg,#04161cd0,#04161c70 38%,#04161c00 62%)}
+.scr>:first-child{margin-top:auto}.scr>:last-child{margin-bottom:auto}
+h1{margin:0;font:900 clamp(52px,min(8.4vw,17vh),116px)/1 var(--jp);letter-spacing:-.02em;text-shadow:0 2px 24px #04161c80}h1 span{display:block;font-size:.36em;font-weight:700;letter-spacing:.02em;margin-top:.35em}
+h2{margin:0;font:900 clamp(30px,5vw,50px)/1.1 var(--jp)}
+.menu{width:min(100%,430px);display:grid;gap:12px}.menu p{margin:0;font-size:14px;text-shadow:0 0 5px #04161c}
+fieldset{border:0;margin:0;padding:0;display:grid;grid-template-columns:4.2em minmax(0,1fr);align-items:center}legend{display:contents}fieldset>span{font-weight:700;font-size:15px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}
+.seg label{position:relative;display:grid;place-items:center;min-height:44px;background:#04161ca0;border-bottom:2px solid #ffffff60;font-weight:700;font-size:15px;cursor:pointer;white-space:nowrap}
+.seg label:hover{background:#0c3a48c0}.seg label:has(:checked){background:#fff;color:var(--ink);border-color:var(--r)}.seg label:has(:focus-visible){outline:3px solid #fff;outline-offset:2px}.seg input{position:absolute;opacity:0}
+.go{min-height:60px;border:0;background:var(--r);color:#1c0402;font-weight:900;font-size:22px;letter-spacing:.1em}.go:hover{background:#ff7a5c}
+.sub{min-height:46px;background:#04161ca0;border:1px solid #ffffff80;font-weight:700}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.sub:disabled{opacity:.45;cursor:default}.menu .cr{font-size:13px;opacity:.85}.cr a{color:inherit}dl{margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}dt{font-size:13px}dd{margin:0;font:600 26px/1.15 var(--num),var(--jp)}
+#rank{font:600 clamp(80px,17vh,140px)/.85 var(--num)}.res{display:flex;align-items:flex-end;gap:24px;flex-wrap:wrap}.res p{margin:0;font:600 clamp(24px,3.4vw,36px)/1.1 var(--num),var(--jp)}
+@media(max-width:700px){.scr{background:linear-gradient(#04161c90,#04161c10 34%,#04161cd8 62%);justify-content:flex-end}#title h1{margin-top:20px;margin-bottom:auto}#title .menu{margin:0}.menu{width:100%}#tools button{padding:0 9px;font-size:13px}.scr{padding-top:70px}}
+@media(max-height:600px){.scr{gap:10px;padding-top:58px;padding-bottom:10px}.menu{gap:7px}.go{min-height:48px}}
+</style>
+<div class="scr" id="title" hidden><h1>蒼穹<span>3D空戦タイピング</span></h1><div class="menu">
+<fieldset><span>空域</span><div class="seg" id="st" role="radiogroup" aria-label="空域"><label><input type="radio" name="st" id="s-0" value="0" checked>蒼海</label><label><input type="radio" name="st" id="s-1" value="1">黄昏</label><label><input type="radio" name="st" id="s-2" value="2">月夜</label></div></fieldset>
+<fieldset><span>出題</span><div class="seg" id="mode" role="radiogroup" aria-label="出題"><label><input type="radio" name="mode" id="m-ja" value="ja" checked>日本語</label><label><input type="radio" name="mode" id="m-en" value="en">英単語</label><label><input type="radio" name="mode" id="m-ch" value="ch">1文字</label></div></fieldset>
+<fieldset><span>難易度</span><div class="seg" id="lv" role="radiogroup" aria-label="難易度"><label><input type="radio" name="lv" id="l-0" value="0">新人</label><label><input type="radio" name="lv" id="l-1" value="1" checked>熟練</label><label><input type="radio" name="lv" id="l-2" value="2">撃墜王</label></div></fieldset>
+<button class="go" id="bStart">発進</button><p>敵機の文字を打ち切るとミサイル発射。ゲージ満タンでスペースを押すと全弾発射。Escで狙いを選び直せます。<br><span id="best"></span></p></div></div>
+<div class="scr" id="pause" hidden><h2>一時停止中</h2><div class="menu"><button class="go" id="bResume">再開</button><button class="sub" id="bQuit">タイトルへ戻る</button><p>打っている途中のEscで狙いを解除し、別の敵を選び直せます。狙っていないときのEscは一時停止と再開です。ローマ字は shi / si、chi / ti など、どちらの打ち方でも通ります。</p><p id="hab"></p><div class="two"><button class="sub" id="bHab">打ち方の学習 オン</button><button class="sub" id="bHabR">学習をリセット</button></div><p id="gpu"></p><button class="sub" id="bFps">fps表示 オフ</button><p class="cr">日本語の語彙は<a href="https://github.com/evanclan/OpenJLPT" target="_blank" rel="noopener">OpenJLPT</a>を加工して使用（<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>）。元データはJMdict（EDRDG）とJonathan WallerのJLPTリストなどです。</p></div></div>
+<div class="scr" id="over" hidden><h2 id="oT">作戦完了</h2><div class="res"><div id="rank">A</div><p id="oS"></p></div><div class="menu"><dl id="stats"></dl><button class="go" id="bAgain">もう一度発進</button><button class="sub" id="bTitle">タイトルへ戻る</button></div></div>
+<div id="load">読み込み中</div>
+</div>
+<style>
+#deck{position:relative;flex:none;height:clamp(146px,25vh,210px);padding:13px 14px 10px;background:linear-gradient(#262b2f,#14181b 22%,#0c0f11);z-index:3;color:var(--g);font-size:14px;font-weight:700}
+#deck::before{content:"";position:absolute;left:0;right:0;top:-15px;height:16px;background:#14181b;clip-path:polygon(0 100%,0 62%,16% 50%,30% 0,70% 0,84% 50%,100% 62%,100% 100%)}
+.pcd{height:100%;display:grid;grid-template-columns:minmax(150px,1fr) minmax(0,2.5fr) minmax(170px,1fr);gap:2px;background:#3f6b66;border:2px solid #05080a;outline:1px solid #4a5258;border-radius:7px;overflow:hidden}
+.pcd>section{position:relative;background:#041518;padding:7px 11px;overflow:hidden}
+.pcd h3{margin:0;font-size:13px;font-weight:700;line-height:1.3;color:var(--g)}
+#rad{position:absolute;inset:24px 6px 4px;width:calc(100% - 12px);height:calc(100% - 28px)}
+.com{display:flex;flex-direction:column}
+#log{flex:1;min-height:0;margin:3px 0 0;padding:0 4px 0 0;list-style:none;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#3f6b66 transparent;display:flex;flex-direction:column;gap:5px;user-select:text;-webkit-user-select:text}
+#log li:first-child{margin-top:auto}
+#log li{flex:none;max-width:100%;align-self:flex-start;display:flex;gap:9px;align-items:baseline}
+#log b{flex:none;width:3.2em;font-size:13px;line-height:1.3}#log time{order:3;flex:none;font:500 13px var(--num);color:#8fb3ae}
+#log p{margin:0;padding:3px 11px 4px;background:#0f3a3c;color:#fff;font-size:clamp(15px,1.5vw,17px);line-height:1.35;border-radius:2px 9px 9px 9px;min-height:1.75em}
+#log .twr b{color:#8fd8ff}#log .twr p{background:#12395a}#log .foe b{color:#ff8a7a}#log .foe p{background:#5a1a14}
+#log .me{align-self:flex-end;flex-direction:row-reverse}#log .me b{width:auto}#log .me p{background:#d5f7e4;color:#04211a;border-radius:9px 2px 9px 9px}
+#log li:not(:nth-last-child(-n+3)){opacity:.72}
+.st{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-content:center;align-items:center}
+.st svg{height:min(100px,14vh);width:auto;display:block}.st .b{display:grid;gap:9px}.st .b div>span{display:flex;justify-content:space-between;gap:6px;white-space:nowrap;font-size:13px}
+.bar{height:10px;background:#0a2c2c;border:1px solid var(--g);margin-top:3px}.bar i{display:block;height:100%;background:var(--g);transform-origin:0 0}
+.low #hpb{background:var(--r)}#gw.full{color:#ffe27a}#gw.full .bar{border-color:#ffe27a}#gw.full i{background:#ffe27a}
+@media(max-width:760px){.pcd{grid-template-columns:minmax(0,1.9fr) minmax(128px,1fr)}.pcd .rd{display:none}.st{grid-template-columns:1fr}.st svg{display:none}#log time{display:none}#log b{width:auto;font-size:13px}#log p{font-size:14px;padding:2px 8px 3px}.pcd>section{padding:5px 8px}#gt{letter-spacing:-.03em}#deck{padding:10px 8px 7px;height:clamp(112px,20vh,170px)}}
+</style>
+<div id="deck" hidden><div class="pcd">
+<section class="rd"><h3>レーダー</h3><canvas id="rad"></canvas></section>
+<section class="com"><h3>通信</h3><ol id="log" role="log" aria-label="通信"></ol></section>
+<section class="st"><svg viewBox="-56 -2 112 162" aria-hidden="true"><path id="sil" fill="#2c8f72" stroke="#a9ffd0" stroke-width="2" stroke-linejoin="round" d="M0 0L7 14L11 34L14 45L19 47L20 58L53 84L53 100L21 108L17 116L34 130L34 149L15 153L9 146L7 150L-7 150L-9 146L-15 153L-34 149L-34 130L-17 116L-21 108L-53 100L-53 84L-20 58L-19 47L-14 45L-11 34L-7 14Z"/></svg>
+<div class="b"><div><span>機体耐久<span id="hp">100%</span></span><div class="bar"><i id="hpb"></i></div></div><div id="gw"><span id="gt">全弾発射ゲージ</span><div class="bar"><i id="gb"></i></div></div></div></section>
+</div></div>
+<style>
+#kb{background:var(--ink);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));display:grid;gap:6px}#kb div{display:flex;gap:4px;justify-content:center}
+#kb button{flex:1 1 0;max-width:62px;height:46px;padding:0;border:0;background:#1d4552;font:600 20px var(--num)}#kb button:active{background:var(--r)}#kb .w{flex:2 1 0;max-width:110px;font:700 14px var(--jp);background:#0f2c36}
+</style>
+<div id="kb" hidden></div>
+<script src="three.min-170c6789f4.js"></script>
+<script src="vocab-917afe1296.js"></script><script src="words-8dc6b244bb.js"></script><script src="shaders-3a8d2719ae.js"></script><script src="models-ada00493ae.js"></script><script src="jet-da47f7e819.js"></script><script src="f35-450ffa2dda.js"></script><script src="foes-e7e02677e9.js"></script><script src="render-da6ee15c29.js"></script><script src="audio-a7522e1708.js"></script><script src="game-00a5c8fe57.js"></script>
+<script>
+// 版 1.0：一式をPCに保存し、新しい版が届いたらタイトル画面のときに入れ替える
+if('serviceWorker'in navigator&&location.protocol==='https:'||location.hostname==='localhost'){const old=navigator.serviceWorker.controller;let once=0;
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(old&&!once){once=1;location.reload()}});
+ navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>setInterval(()=>{if(r.waiting&&(!old||G.state==='title'))r.waiting.postMessage('go')},700)).catch(()=>{})}
+</script>
+</body>
+</html>
