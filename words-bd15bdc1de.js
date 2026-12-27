@@ -59,7 +59,10 @@ class Word{
   can(c){return this.st.some(s=>s.r[s.i]===c)}
   type(c){const n=[];for(const s of this.st)if(s.r[s.i]===c){if(s.i+1<s.r.length)n.push({...s,i:s.i+1});else n.push(...this.at(s.q,{l:s.l,p:s.h}))}
     if(!n.length)return false;this.done+=c;const e=n.find(s=>s.end);if(e){this.fin=true;this.rest='';this.path=[];for(let h=e.h;h;h=h.p)this.path.unshift(...(h.l||[]));return true}this.st=n;this.hint();return true}
-  reset(){this.done='';this.st=this.at(0);this.hint()}
+  // sv：僚機が削った所。解除しても、そこまでは打ち終えた扱いのまま残す
+  reset(){if(this.sv){this.done=this.sv.done;this.st=this.sv.st}else{this.done='';this.st=this.at(0)}this.hint()}
+  copy(){return Object.assign(Object.create(Word.prototype),this)}
+  get own(){return this.done.slice(this.sv?this.sv.done.length:0)}
 }
 /* 表記と読みの対応表：読みのi文字目までが、表記の何文字目までに当たるか */
 function align(show,k){const S=[...show],H=S.map(c=>toHira(c)),kn=c=>/[ぁ-ゖー]/.test(c),kj=c=>/[一-鿿々〆ヵヶ0-9０-９A-Za-z]/.test(c),runs=[];
