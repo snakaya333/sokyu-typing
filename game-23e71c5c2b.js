@@ -1,7 +1,7 @@
 // ゲーム進行・入力・HUD
 const $=i=>document.getElementById(i),TAU=Math.PI*2,R=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,ss=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('skykey-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('skykey-'+k,JSON.stringify(v))}catch{}}};
-let mode=store.get('mode','ja'),lv=store.get('lv',1),st0=store.get('st',0),fx=store.get('fx',!matchMedia('(prefers-reduced-motion:reduce)').matches),gfx=store.get('gfx','auto');A.on=store.get('snd',true);
+let mode=store.get('mode','ja'),lv=store.get('lv',1),st0=0,fx=store.get('fx',!matchMedia('(prefers-reduced-motion:reduce)').matches),gfx=store.get('gfx','auto');A.on=store.get('snd',true);
 const LV=[{dur:15.5,gap:2.7,max:4,dmg:15},{dur:12,gap:1.9,max:6,dmg:20},{dur:8.8,gap:1.25,max:8,dmg:25}];
 const TY={delta:{r:13,f:mkDelta,ab:[[0,0,15.4]],s:2.2},twin:{r:14,f:mkTwin,ab:[[-2.98,-.17,19.5],[2.98,-.17,19.5]],s:2.1},drone:{r:12,f:mkDrone,ab:[[0,.05,10.8]],s:2.6},bomber:{r:30,f:mkBomber,ab:[[-13.3,1.4,13],[-8.7,1.4,8.8],[8.7,1.4,8.8],[13.3,1.4,13]],s:1.9},boss:{r:150,f:mkBoss,ab:[40,64,120,148,176].flatMap(x=>[[x,5,30+x*.3],[-x,5,30+x*.3]]),s:9}};
 const G={state:'load',demo:true,en:[],mi:[],q:[],t:0,ts:1,p:V3(),roll:0,px:0,py:0,shake:0,fl:0,red:0,ab:0,stage:0,wave:0,combo:0,sh:[],shot:0,radio:[],sp:330,oz:3000,sz:0,kick:0,look:V3(0,0,-60),rip:[],title:{i:0,t:0},spin:0};
@@ -159,8 +159,8 @@ const NEAR={foe:300,boss:750};
 function foe(e,dl){const m=new THREE.Mesh(MISG,G.misM);m.visible=false;m.frustumCulled=false;X.s.add(m);G.mi.push({foe:1,e0:{x:e.x,y:e.y,z:e.z},m,d:dl,t:0,T:e.ty==='boss'?1.5:.75})}
 const CUT=[[[10,3.6,-12],[5.6,1.9,-15],[0,.4,-1.5]],[[-7,2.6,13],[-11.5,4,9],[0,.5,0]],[[4.2,2.6,-8.5],[6.2,1.8,-5.5],[0,.5,-3.2]],[[14,-2.6,-4],[12.5,3,3],[0,.3,0]],[[-5,7.5,-9],[-9.5,4,-5],[0,.2,-.5]]];
 function camera(d,S){const c=X.cam,sh=G.shake*G.shake;let fov=c.aspect<1?72:58;c.clearViewOffset&&c.view&&c.clearViewOffset();c.up.set(0,1,0);
- if(G.demo){const T=G.title;T.t+=d;if(T.t>9){T.t=0;T.i=(T.i+1)%CUT.length}const[a,b,l]=CUT[T.i],k=T.t/9,w=c.aspect<1?1.75:1.12;c.position.set(G.p.x+lerp(a[0],b[0],k)*w,G.p.y+lerp(a[1],b[1],k)*w,lerp(a[2],b[2],k)*w);c.lookAt(G.p.x+l[0],G.p.y+l[1],l[2]);fov=c.aspect<1?50:42;if(c.fov!==fov){c.fov=fov}
-  const W=X.pw,H=X.ph;c.aspect<1.1?c.setViewOffset(W,H,0,H*.20,W,H):c.setViewOffset(W,H,-W*.17,0,W,H);c.updateProjectionMatrix();return}
+ if(G.demo){const T=G.title;T.t+=d;if(T.t>8.5)$('cut').classList.add('on');if(T.t>9){T.t=0;T.i=(T.i+1)%CUT.length;setStage(T.i%3);$('cut').classList.remove('on')}const[a,b,l]=CUT[T.i],k=T.t/9,w=c.aspect<1?1.75:1.12;c.position.set(G.p.x+lerp(a[0],b[0],k)*w,G.p.y+lerp(a[1],b[1],k)*w,lerp(a[2],b[2],k)*w);c.lookAt(G.p.x+l[0],G.p.y+l[1],l[2]);fov=c.aspect<1?50:42;if(c.fov!==fov){c.fov=fov}
+  const W=X.pw,H=X.ph;c.aspect<1.1?c.setViewOffset(W,H,0,H*.20,W,H):c.setViewOffset(W,H,-W*.13,H*.045,W,H);c.updateProjectionMatrix();return}
  const k=c.aspect<1?1.35:1,t=ss(0,1,clamp(G.intro/2.6,0,1));G.cx=lerp(G.cx??0,G.px*.62,1-Math.exp(-d*3));G.cy=lerp(G.cy??0,G.py*.6,1-Math.exp(-d*3));
  const B=V3(G.cx,S.alt+G.cy+5.3*k,26.5*k-G.kick*3),F=V3(G.p.x-11.5,G.p.y+2,-12.5);c.position.copy(B).lerp(F,t);if(t>0)c.position.x-=Math.sin(t*Math.PI)*22;
  V0.set(G.cx*.75+G.px*.1,S.alt+G.cy*.7+6.4*k,-120);if(G.cine&&G.boss2){const e=G.boss2;V0.lerp(V3(e.x*.11,S.alt+(e.y-S.alt)*.11,-90),.8);fov*=.72}G.look.lerp(V0,G.cine?1-Math.exp(-d*2.5):1-Math.exp(-d*8));if(t>.001)V0.copy(G.look).lerp(V3(G.p.x,G.p.y+.5,-2),Math.min(1,t*1.8));else V0.copy(G.look);
@@ -205,18 +205,18 @@ function drawHud(){h.setTransform(HD,0,0,HD,0,0);h.clearRect(0,0,HW,HH);if(G.dem
 let HD=1;const touch=matchMedia('(pointer:coarse)').matches;
 function resize(){const r=$('stage').getBoundingClientRect();HW=Math.max(280,r.width);HH=Math.max(200,r.height);HD=Math.min(devicePixelRatio||1,2);hc.width=HW*HD;hc.height=HH*HD;HU=clamp(Math.min(HW/960,(HH+($('deck').offsetHeight||0)*.8)/640),.62,1.4);if(X.r)X.size(HW,HH);G.dirty=1}
 function hud(){if(G.demo)return;$('score').textContent=G.score.toLocaleString();$('wave').textContent=STG[G.stage].name+(G.wv<0?'':G.wv===3?'　要塞戦':'　第'+(G.wv+1)+'波');$('cb').hidden=G.combo<5;$('combo').textContent=G.combo}
-function show(s){G.state=s;for(const i of['title','pause','over'])$(i).hidden=i!==s;$('hud').hidden=s==='title'||s==='over';$('bPause').hidden=s!=='play';$('kb').hidden=!(touch&&s==='play');$('deck').hidden=s!=='play'&&s!=='dying';$('hud').hidden=$('deck').hidden;$('tools').hidden=s==='play';resize()}
-function best(){const b=store.get('best',{})[mode+lv+st0];$('best').textContent=b?'この設定の最高記録 '+b.toLocaleString()+' 点':''}
+function show(s){G.state=s;$('cut').classList.remove('on');for(const i of['title','pause','over'])$(i).hidden=i!==s;$('hud').hidden=s==='title'||s==='over';$('bPause').hidden=s!=='play';$('kb').hidden=!(touch&&s==='play');$('deck').hidden=s!=='play'&&s!=='dying';$('hud').hidden=$('deck').hidden;$('tools').hidden=s==='play';resize()}
+function best(){const b=store.get('best',{})[mode+lv+st0];$('best').textContent=b?'最高記録　'+b.toLocaleString()+' 点':'';$('modeN').textContent={ja:'漢字とかなをローマ字で打つ',en:'短い語から長い語まで',ch:'キーを1つずつ。指ならしに'}[mode];$('lvN').textContent=['ゆっくり近づく。敵は少なめ','ほどよい速さと数','速く、数も多い。被弾も重い'][lv]}
 function start(){A.init();document.activeElement?.blur();G.dead=0;PL.visible=true;G.oz=[3000,9000,15000][st0];setStage(st0);reset(false);G.boss=false;show('play');A.stopM(.1);hud()}
 function habitUI(){const l=HB.list();$('bHab').textContent='打ち方の学習 '+(HB.on?'オン':'オフ');$('hab').textContent=!HB.on?'標準の綴り（ji、shi、chi など）で表示します。':l.length?'覚えた打ち方：'+l.join('、'):'まだ標準と違う打ち方は見つかっていません。';$('bHabR').disabled=!Object.keys(HB.d).length}
 function pause(){habitUI();show('pause');A.wind(0)}function resume(){A.init();document.activeElement?.blur();show('play')}
-function title(){PL.visible=true;setStage(st0);reset(true);G.roll=0;show('title');best()}
+function title(){G.title={i:0,t:0};PL.visible=true;setStage(st0);reset(true);G.roll=0;show('title');best()}
 function finish(win){const acc=G.keys?G.hit/G.keys:0,kpm=G.playT>1?G.hit/G.playT*60:0,p=kpm*acc*acc*(win?1.15:1),rk=p>=300?'S':p>=210?'A':p>=140?'B':p>=75?'C':'D';if(win)G.score+=Math.max(0,G.hp)*200;const b=store.get('best',{}),k=mode+lv+st0,nw=G.score>(b[k]||0);if(nw){b[k]=G.score;store.set('best',b)}
  const bad=Object.entries(G.bad).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0].toUpperCase()).join(' ')||'なし';$('oT').textContent=win?'作戦完了':'撃墜された';$('rank').textContent=rk;$('oS').textContent=G.score.toLocaleString()+' 点'+(nw&&G.score?'　新記録':'');
  $('stats').innerHTML=[['撃墜数',G.kills],['到達空域',STG[G.stage].name],['最大コンボ',G.maxC],['正確さ',Math.round(acc*100)+'%'],['1分あたり打鍵',Math.round(kpm)],['苦手なキー',bad]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');G.oAt=performance.now();for(const e of G.en)drop(e);G.en=[];for(const m of G.mi)X.s.remove(m.m);G.mi=[];G.demo=true;PL.visible=true;G.fade=0;show('over')}
 $('kb').innerHTML=['qwertyuiop','asdfghjkl-','zxcvbnm'].map((r,i)=>'<div>'+(i===2?'<button class="w" data-k="back">解除</button>':'')+[...r].map(c=>`<button data-k="${c}">${c}</button>`).join('')+(i===2?'<button class="w" data-k="sp">全弾</button>':'')+'</div>').join('');
 $('kb').addEventListener('pointerdown',e=>{const k=e.target.dataset?.k;if(!k)return;e.preventDefault();k==='sp'?special():k==='back'?unlock(1):type(k)});
-for(const[id,get,set]of[['mode',()=>mode,v=>mode=v],['lv',()=>lv,v=>lv=+v],['st',()=>st0,v=>{st0=+v;if(X.S){G.oz=[3000,9000,15000][st0];setStage(st0)}}]]){const i=document.querySelector(`#${id} input[value="${get()}"]`);if(i)i.checked=true;$(id).addEventListener('change',e=>{set(e.target.value);store.set(id,get());best()})}
+for(const[id,get,set]of[['mode',()=>mode,v=>mode=v],['lv',()=>lv,v=>lv=+v]]){const i=document.querySelector(`#${id} input[value="${get()}"]`);if(i)i.checked=true;$(id).addEventListener('change',e=>{set(e.target.value);store.set(id,get());best()})}
 // 画質：自動はGPUの名前で選び、動かしながら解像度を微調整する
 const GQ=['auto','hi','mid','std','lo'],GI={hi:0,mid:1,std:2,lo:3};if(!GQ.includes(gfx))gfx='auto';
 X.choose=()=>{if(gfx!=='auto')return GI[gfx];const g=X.gpu||'';if(touch)return 3;if(/RTX\s*(40[789]0|50[789]0|3080|3090)|RX\s*(6[89]\d0|7[89]\d0|90\d0)/i.test(g))return 0;if(/RTX|RX\s*[67]\d{3}|Arc\(?.*[AB]\d{3}|Apple M/i.test(g))return 1;if(/SwiftShader|Basic Render/i.test(g))return 3;return 2};
