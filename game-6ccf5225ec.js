@@ -66,7 +66,7 @@ function newWord(b,ez){const us=new Set(alive().flatMap(e=>[(e.w.done+e.w.rest)[
 function spawn(es){const b=G.boss&&!es,w=newWord(b,es),L=LV[lv],n=w.rest.length,ty=b?'boss':n<6?pick(['drone','delta','delta']):n<11?pick(['delta','twin','drone']):pick(['twin','bomber']);let u=0,v=0,best=-1;
  if(!b)for(let i=0;i<16;i++){const a=es?R(.52,.88)*(R()<.5?-1:1):R(-.86,.86),c=R(-.12,.72);let d=9;for(const e of G.en)d=Math.min(d,Math.hypot((e.u-a)*1.3,e.v-c));if(d>best){best=d;u=a;v=c}}
  const m=new THREE.Mesh(GEO[ty],X.jetMat({uPan:TY[ty].s,uWin:b?1:0}));m.frustumCulled=false;X.s.add(m);const sp=Math.pow(.955,G.cnt-1);
- G.en.push({ty,w,m,u,v:b?.34:v,u0:Math.sign(u||1)*R(1.5,2),v0:v+R(-.2,.9),p:0,dur:b?[58,46,36][lv]*sp:(L.dur+n*.32)*sp*(mode==='ch'?.72:1)*R(.92,1.1),ph:R(TAU),hp:b?[3,4,4][lv]:1,mx:b?[3,4,4][lv]:1,x:0,y:0,z:-3000,lk:0,err:0,pop:0,hit:0,bk:0,tr:0})}
+ G.en.push({ty,w,m,u,v:b?.34:v,u0:Math.sign(u||1)*R(1.5,2),v0:v+R(-.2,.9),p:0,dur:b?[58,46,36][lv]*sp/1.3:(L.dur+n*.32)*sp*(mode==='ch'?.72:1)*R(.92,1.1),ph:R(TAU),hp:b?[3,4,4][lv]:1,mx:b?[3,4,4][lv]:1,x:0,y:0,z:-3000,lk:0,err:0,pop:0,hit:0,bk:0,tr:0})}
 function place(e,d){const c=X.cam,b=e.ty==='boss',D0=b?1500:1250,D1=b?560:135,D=D0*Math.pow(D1/D0,Math.min(e.p,1)),k=ss(0,b?.05:.13,e.p),tv=Math.tan(29*Math.PI/180),th=tv*Math.min(c.aspect,1.75)*(c.aspect<1?1.25:1);
  const u=lerp(e.u0,e.u,k)+Math.sin(G.t*(b?.35:.9)+e.ph)*(b?.16:.07),v=lerp(e.v0,e.v,k)+Math.sin(G.t*1.1+e.ph*2)*.035;const x=u*D*th*.82,y=STG[G.stage].alt+v*D*tv*.80+3;
  const vx=(x-e.x)/Math.max(d,.001);e.bk=lerp(e.bk,clamp(vx*.0065,-1.1,1.1)+Math.sin(G.t*.9+e.ph)*.25,1-Math.exp(-d*3));e.x=x;e.y=y;e.z=-D;e.D=D;const sc=b?Math.min(1.15,c.aspect*.95):1.15+.75*ss(250,1100,D);e.sc=sc;
