@@ -21,9 +21,9 @@ GL.genWave=GL.noise+`varying vec2 vUv;
 void main(){vec2 s=vec2(0);float h=0.;for(int i=0;i<56;i++){vec3 r=h3(ivec3(i,7,3)),q=h3(ivec3(i,17,5));float m=2.+58.*r.x*r.x,a=(r.y-.5)*2.6+.6;vec2 k=floor(m*vec2(cos(a),sin(a))+.5);float l=max(length(k),1.),A=1./pow(l,1.15),ph=6.28318*(dot(k,vUv)+q.x);h+=A*sin(ph);s+=A*k*cos(ph);}
  gl_FragColor=vec4(s*.045+.5,h*.12+.5,1.);}`;
 // 地形：中央に海峡を空けた、継ぎ目なく繰り返す32km四方の高さマップ
-GL.genTer=GL.noise+`varying vec2 vUv;
+GL.genTer=GL.noise+`varying vec2 vUv;uniform float uOpen;
 void main(){vec2 u=vUv;vec2 q=u+.010*vec2(fb(vec3(u,.1),9,3),fb(vec3(u,.6),9,3))*2.;
- float c=abs(u.x-.5-.012*sin(u.y*18.8496)),w=smoothstep(.030,.15,c);
+ float c=abs(u.x-.5-.012*sin(u.y*18.8496)),w=mix(smoothstep(.030,.15,c),smoothstep(.16,.40,c)*.92,uOpen); // 外洋では両岸を遠ざけ、水平線に島影だけを残す
  float m=fb(vec3(q,.2),5,5)*1.5;float base=smoothstep(-.05,.42,m+w*.62-.30);
  float r=0.,a=.55,pr=1.;int per=9;for(int i=0;i<9;i++){float n=1.-abs(pn(vec3(q,.03*float(i))*float(per),per)*1.45);n=max(n,0.);n*=n;r+=n*a*pr;pr=clamp(n*1.5,0.,1.);a*=.48;per*=2;}
  float hi=smoothstep(.15,1.,base);
@@ -103,11 +103,11 @@ void main(){vec3 w=vec3(vP.x,vP.y,vP.z+uOff.z);if(w.y<-6.)discard;vec2 u=vec2(w.
  gl_FragColor=vec4(clamp(z,0.,60.),1.);}`;
 
 GL.seaV=`varying vec3 vP;void main(){vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
-GL.seaF=GL.sky+`varying vec3 vP;uniform vec3 uDeep,uShal;uniform float uSeaZ;
+GL.seaF=GL.sky+`varying vec3 vP;uniform vec3 uDeep,uShal;uniform float uSeaZ,uRough;uniform int uVn;uniform vec4 uVs[5],uVd[5];
 vec2 wv(vec2 p,float s,vec2 d,float a){float c=cos(a),n=sin(a);mat2 m=mat2(c,n,-n,c);return (texture2D(uWave,m*p/s+d*uTime/s).rg-.5)*m;}
 void main(){vec3 V=vP-uCam;float D=length(V);vec3 v=V/D;vec2 w=vec2(vP.x,vP.z+uOff.z);
  float k=exp(-D/1500.);vec2 x=vec2(vP.x,vP.z+uSeaZ);vec2 s=wv(x,2310.,vec2(9.,5.),.3)*.45+wv(x,870.,vec2(-7.,8.),1.9)*.45+wv(x,331.,vec2(5.,7.),-.7)*.5+wv(x,97.,vec2(4.,3.),2.6)*(.2+.6*k)+wv(x,29.,vec2(-2.,2.5),1.1)*k*.6;if(uHQ>2.5)s+=wv(x,11.,vec2(1.2,-1.6),.5)*exp(-D/700.)*.55+wv(x,191.,vec2(-5.,3.),-1.4)*.28;float gu=texture2D(uN2,x/5300.).r;s*=.6+.9*gu;
- float far=clamp(D/9000.,0.,1.);s*=mix(.95,.42,far);
+ float far=clamp(D/9000.,0.,1.);s*=mix(.95,.42,far)*mix(1.,uRough,.75);
  vec3 N=normalize(vec3(-s.x,1.,-s.y));float nv=max(dot(N,-v),.02);float F=.02+.98*p5(nv);F*=mix(1.,.62,far);
  vec3 R=reflect(v,N);R.y=abs(R.y)+.02;R=normalize(R);
  float dep=texture2D(uTer,vec2(w.x/32768.+.5,w.y/32768.)).r;float sh=cloudSh(vec3(w.x,0.,w.y))*mix(1.,texture2D(uShT,vec2(w.x/32768.+.5,w.y/32768.)).r,.7);
@@ -115,13 +115,21 @@ void main(){vec3 V=vP-uCam;float D=length(V);vec3 v=V/D;vec2 w=vec2(vP.x,vP.z+uO
  float cr=texture2D(uWave,mat2(.8,.6,-.6,.8)*x/173.+vec2(uTime*.03)).b;
  vec3 bo=mix(uDeep,uShal,exp(min(dep,0.)/42.))*li*(1.+.5*smoothstep(.45,.8,cr)*k);
  vec3 rf=sky(R);if(uHQ>1.5){vec3 N2=normalize(vec3(-s.x*.30,1.,-s.y*.30)),r2=reflect(v,N2);r2.y=max(abs(r2.y),.012);float hit=0.,tt=0.;int K=uHQ>2.5?16:9;for(int i=1;i<=K;i++){tt=(uHQ>2.5?62.:120.)*pow(float(i),1.75);vec2 q=w+r2.xz*tt;float hy=textureLod(uTer,vec2(q.x/32768.+.5,q.y/32768.),2.5).r;if(hy>r2.y*tt+2.){hit=smoothstep(0.,55.,hy-r2.y*tt)*.82;vec4 q4=textureLod(uTer,vec2(q.x/32768.+.5,q.y/32768.),3.);float yy=r2.y*tt;vec3 nn=normalize(vec3(q4.g,1.,q4.b));vec3 al=mix(vec3(.022,.04,.016),vec3(.11,.098,.088),smoothstep(.08,.25,1.-nn.y));al=mix(al,vec3(.26,.29,.34),smoothstep(950.,1350.,yy));vec3 rs=rf;rf=al*(uSunC*max(dot(nn,uSun),0.)*texture2D(uShT,vec2(q.x/32768.+.5,q.y/32768.)).r+uAmb*.7);rf=mix(rs,haze(rf,vec3(r2.x*tt,yy,r2.z*tt)+V),hit);break;}}}
+ // 艦艇：船体の映り込み、舷側と艦尾の白波、艦首から広がる引き波
+ float fw=0.;for(int i=0;i<5;i++){if(i>=uVn)break;vec4 S=uVs[i],T=uVd[i];vec2 dp=vP.xz-S.xy,B=vec2(-S.z,-S.w),Q=vec2(-B.y,B.x);float al=-dot(dp,B),ac=dot(dp,Q),L=T.x;
+  if(abs(al-L*2.)>L*7.||abs(ac)>L*2.2+1200.)continue;
+  if(uHQ>.5){vec3 r3=normalize(reflect(v,normalize(vec3(-s.x*.22,1.,-s.y*.22))));float dn=dot(r3.xz,Q),tt=-ac/(abs(dn)<.02?.02*sign(dn+1e-4):dn);if(tt>0.){float a2=al-dot(r3.xz,B)*tt,y=max(r3.y,.004)*tt,q=a2/L;float hh=T.z*(1.+.35*smoothstep(-.6,-1.,q))+T.z*1.9*smoothstep(.34,.10,abs(q+.08));float m=smoothstep(1.02,.97,abs(q))*smoothstep(hh*1.06,hh*.86,y)*T.w;rf=mix(rf,haze(vec3(.075,.085,.095)*(uSunC*.22+uAmb*1.1),V),m*.86);}}
+  float n1=texture2D(uN2,vec2(ac/46.,al/90.-uTime*.32)).r,n2=texture2D(uN2,vec2(ac/15.,al/31.-uTime*.8)).g,nz=smoothstep(.30,.72,n1*.55+n2*.5);
+  float hw=T.y*(1.-pow(clamp(-al/L,0.,1.),2.6)),od=abs(ac)-hw;float side=step(abs(al),L)*smoothstep(6.+5.*smoothstep(-1.,1.,al/L),0.,od)*(.12+.88*nz);
+  float ab=al+L,vv=T.y*.2+ab*.17,th=5.+ab*.035;float bow=step(0.,ab)*smoothstep(th,0.,abs(abs(ac)-vv))*exp(-ab/(L*2.4))*(.35+.75*nz);
+  float as=al-L,ws=T.y*.85+as*.045;float st=step(0.,as)*smoothstep(ws,ws*.45,abs(ac))*exp(-as/(L*4.))*(.25+.85*nz);fw=max(fw,max(side*.95,max(bow*.85,st*.85))*T.w);}
  vec3 c=mix(bo,rf,F);c+=blast(vec3(vP.x,0.,vP.z),N,.3)*.05;{vec3 H2;for(int i=0;i<4;i++){if(uLP[i].w<=0.)continue;vec3 l=normalize(uLP[i].xyz-vP);H2=normalize(l-v);float q=max(dot(N,H2),0.);c+=uLC[i]*pow(q,90.)*.35/(1.+pow(length(uLP[i].xyz-vP)/(uLP[i].w*5.),2.));}}
  vec3 H=normalize(uSun-v);float nh=max(dot(N,H),0.),a=mix(.10,.21,far),a2=a*a,q=nh*nh*(a2-1.)+1.;
  float sp=a2/(3.1416*q*q);float gl=mix(texture2D(uN2,w/64.+s).g*1.7,1.,smoothstep(500.,5000.,D));
  c+=uSunC*sp*gl*(.02+.98*p5(dot(H,-v)))*.9*sh*max(uSun.y+.12,0.);
  float fo=smoothstep(-26.,-1.,dep+7.*sin(dep*.45+uTime*1.1))*smoothstep(.35,.7,texture2D(uN2,w/256.+uTime*.004).g+.12);
- float wc=smoothstep(.70,.86,cr*.55+texture2D(uN2,w/512.).r*.52)*.7*(1.-far);
- c=mix(c,vec3(.85)*li,clamp(fo*.85+wc,0.,1.));
+ float wc=smoothstep(.70-.085*(uRough-1.),.86-.05*(uRough-1.),cr*.55+texture2D(uN2,w/512.).r*.52)*.7*(1.-far);wc*=mix(1.,smoothstep(.34,.66,texture2D(uN2,x/41.+s*.10).g*.6+texture2D(uN2,x/11.5).r*.45),clamp((uRough-1.)*1.4,0.,1.)*k);
+ c=mix(c,vec3(.85)*li,clamp(max(fo*.85+wc,fw),0.,1.));
  gl_FragColor=vec4(haze(c,V),1.);}`;
 
 GL.cloudF=GL.sky+GL.ray+`varying vec2 vUv;uniform sampler3D uN3;uniform sampler2D uDepth;uniform vec2 uNF;uniform int uSteps;uniform float uFrame;uniform vec3 uCAmb,uCBot;
