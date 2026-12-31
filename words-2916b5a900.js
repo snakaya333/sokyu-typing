@@ -26,7 +26,10 @@ const POOL={ja:[],en:VEN.map((s,i)=>[...new Set([...EN[i],...s.split(' ')])])},R
 {const B={};for(const n in VOC){B[n]=[[],[],[]];for(const t of VOC[n].split(' ')){const[w,r=w]=t.split(':'),l=[...r].length;B[n][l<=3?0:l<=5?1:2].push([w,r])}}
  // 新人はN5〜N3、熟練はN5〜N2、撃墜王はN3〜N1
  [[5,4,3],[5,4,3,2],[3,2,1]].forEach((ns,lv)=>POOL.ja[lv]=[0,1,2].map(i=>[...ns.flatMap(n=>B[n][i]),...JA[i]]))}
-function pickWord(mode,tier,lv){let w;const P=mode==='ja'?POOL.ja[lv]:POOL.en;for(let i=0;i<12;i++){const a=mode==='ja'&&tier===2&&Math.random()<.45?(Math.random()<.3?JA[2]:LONG):P[tier];w=a[Math.random()*a.length|0];if(!RECENT.includes(Array.isArray(w)?w[0]:w))break}RECENT.push(Array.isArray(w)?w[0]:w);if(RECENT.length>400)RECENT.shift();return w}
+function pickWord(mode,tier,lv){let w;const P=mode==='ja'?POOL.ja[lv]:POOL.en;
+ // 苦手克服：半分は、苦手な文字を含むワードから選ぶ
+ if(AN.tr.length&&Math.random()<.5&&(w=AN.choose(P[tier]))){RECENT.push(Array.isArray(w)?w[0]:w);if(RECENT.length>400)RECENT.shift();return w}
+ for(let i=0;i<12;i++){const a=mode==='ja'&&tier===2&&Math.random()<.45?(Math.random()<.3?JA[2]:LONG):P[tier];w=a[Math.random()*a.length|0];if(!RECENT.includes(Array.isArray(w)?w[0]:w))break}RECENT.push(Array.isArray(w)?w[0]:w);if(RECENT.length>400)RECENT.shift();return w}
 
 /* 打ち方のクセ：かな1単位ごとに、実際に使った綴りの点数を持つ。使うたび全体を0.8倍して1点足す */
 const HB={d:{},on:true,

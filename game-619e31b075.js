@@ -66,7 +66,7 @@ function clearStage(){G.lock=null;if(G.stage===LAST){G.end=1;say('管制塔','�
 function wt(){const w=G.cnt+[-1,0,2][lv],r=R();return w<=1?(r<.93?0:1):w<=4?(r<.55?0:1):w<=7?(r<.32?0:r<.85?1:2):w<=12?(r<.2?0:r<.62?1:2):(r<.16?0:r<.56?1:2)}
 // 要塞の文は、全部出し切るまで同じものを出さない（次に遊ぶときも続きから）
 function bag(k,L){let u=store.get('bag'+k,[]),r=L.map((_,i)=>i).filter(i=>!u.includes(i));if(!r.length){u=u.slice(-10);r=L.map((_,i)=>i).filter(i=>!u.includes(i))}const i=pick(r);G.bagU=()=>{u.push(i);store.set('bag'+k,u)};return L[i]}
-function newWord(b,ez,o={}){const sb=b&&G.stage===SEA;const us=new Set(alive().flatMap(e=>[(e.w.done+e.w.rest)[0],e.w.rest[0]])),sh=alive().map(e=>e.w.show||e.w.k);let w;for(let i=0;i<40;i++){w=mk(b?(mode==='ja'?bag(sb?'JC':'JB',sb?JC:JB):mode==='en'?bag(sb?'EC':'EB',sb?EC:EB):Array.from({length:8},()=>pick(AZ)).join('')):mode==='ch'?(o.ch?Array.from({length:o.ch},()=>pick(AZ)).join(''):pick(AZ)):pickWord(mode,o.t??(ez?Math.min(1,wt()):wt()),lv));if(o.min&&mode!=='ch'&&i<30&&w.rest.length<o.min)continue;const d=w.show||w.k;if(!us.has(w.rest[0])&&!sh.includes(d)&&d!==G.last)break}if(b&&G.bagU){G.bagU();G.bagU=null}G.last=w.show||w.k;return w}
+function newWord(b,ez,o={}){const sb=b&&G.stage===SEA;const us=new Set(alive().flatMap(e=>[(e.w.done+e.w.rest)[0],e.w.rest[0]])),sh=alive().map(e=>e.w.show||e.w.k);let w;for(let i=0;i<40;i++){w=mk(b?(mode==='ja'?bag(sb?'JC':'JB',sb?JC:JB):mode==='en'?bag(sb?'EC':'EB',sb?EC:EB):Array.from({length:8},()=>pick(AZ)).join('')):mode==='ch'?(o.ch?Array.from({length:o.ch},()=>pick(AZ)).join(''):AN.letter()||pick(AZ)):pickWord(mode,o.t??(ez?Math.min(1,wt()):wt()),lv));if(o.min&&mode!=='ch'&&i<30&&w.rest.length<o.min)continue;const d=w.show||w.k;if(!us.has(w.rest[0])&&!sh.includes(d)&&d!==G.last)break}if(b&&G.bagU){G.bagU();G.bagU=null}G.last=w.show||w.k;return w}
 function spawn(es){const b=G.boss&&!es,sea=G.stage===SEA,sk=sea&&!b?seaPick(G.wv,es):0,T0=sk&&TY[sk].sea,w=newWord(b,es,sk==='bb'?{t:2,min:11,ch:5}:sk==='dd'?{t:1,min:6,ch:3}:{}),L=LV[lv],n=w.rest.length,ty=b?(sea?'cv':'boss'):sk?sk:n<6?pick(['drone','delta','delta']):n<11?pick(['delta','twin','drone']):pick(['twin','bomber']);let u=0,v=0,best=-1;
  G.sN++;if(!b)for(let i=0;i<16;i++){const a=T0?R(-.72,.72):es?R(.52,.88)*(R()<.5?-1:1):R(-.86,.86),c=T0?0:sk==='heli'?R(-.02,.26):sea?R(.10,.76):R(-.12,.72);let d=9;for(const e of G.en)d=Math.min(d,Math.hypot((e.u-a)*1.3,e.v-c));if(d>best){best=d;u=a;v=c}}
  const m=new THREE.Mesh(GEO[ty],X.jetMat({uPan:TY[ty].s,uWin:b?1:0}));m.frustumCulled=false;X.s.add(m);const df=DF[G.stage],sp=(b?df.bs:ez(df.dur)*Math.pow(.975,G.wv));let rot=null,from=null;if(ty==='heli'){rot=[new THREE.Mesh(GEO.rotor,X.jetMat()),new THREE.Mesh(GEO.trotor,X.jetMat())];rot[0].position.set(...HELI.r);rot[1].position.set(...HELI.t);for(const q of rot){q.frustumCulled=false;m.add(q)}}if((ty==='heli'||ty==='navy')&&carrier()&&(ty==='heli'||R()<.75))from=carrier();const cv0=ty==='cv'?HV.cv:null;if(cv0)cvShow(0);
@@ -102,7 +102,7 @@ function type(c){if(G.state!=='play'||G.cine||G.end)return;if(c==='n'&&G.t-G.nAt
  // 打ち始めが同じ綴りになる敵がいるとき、続きが合う方へ狙いを移す（zi+kan なら「地震」から「時間」へ）
  let ok=false;
  if(e&&e.w.show&&e.w.done&&!e.w.can(c)){const seq=e.w.done+c,o=alive().filter(x=>x!==e&&x.p>.03&&x.w.show&&!x.w.done).sort((x,y)=>y.p-x.p).find(x=>{const w=new Word(x.w.show,x.w.k);for(const q of seq)if(w.fin||!w.type(q))return false;return true});if(o){const lg=e.w.lg;for(const q of e.w.done)o.w.type(q);e.w.reset();o.w.lg=lg;e=G.lock=o;e.lk=0;A.lock()}}
- G.keys++;if(e&&e.w.type(c)){ok=true;AN.hit(e.w)}if(!ok){if(e){AN.miss(e.w);const k=e.w.rest[0];G.bad[k]=(G.bad[k]||0)+1;e.err=1}G.combo=0;G.gauge=Math.max(0,G.gauge-2);A.miss();hud();return}
+ G.keys++;if(e&&e.w.type(c)){ok=true;AN.hit(e.w)}if(!ok){if(e){AN.miss(e.w,c);const k=e.w.rest[0];G.bad[k]=(G.bad[k]||0)+1;e.err=1}G.combo=0;G.gauge=Math.max(0,G.gauge-2);A.miss();hud();return}
  G.hit++;G.combo++;G.maxC=Math.max(G.maxC,G.combo);G.gauge=Math.min(60,G.gauge+1);e.pop=1;if(!e.tk)e.hit=Math.max(e.hit,.25);if(e.tk)A.tk('tick');else{A.key(e.w.done.length);vulcan(e)}
  if(!e.tk)for(let i=0;i<4;i++){const d=gx();PX.add({x:e.x,y:e.y,z:e.z+4,vx:d[0]*60,vy:d[1]*60,vz:d[2]*60,w:.05,s:.3+e.D*.0006,s2:.1,l:.3,c:[9,6,2],k:4,st:.06})}
  if(G.combo===40||G.combo===100)G.ban={t:0,a:G.combo+'コンボ'};
@@ -116,7 +116,7 @@ function vulcan(e){G.gun=.22;for(let i=0;i<5;i++)G.q.push({t:G.t+.012+i*.018,f()
   PX.add({x:m[0]+n[0]*3,y:m[1]+n[1]*3,z:m[2]+n[2]*3,vx:v[0],vy:v[1],vz:v[2],w:0,s:.055+e.D*.0001,s2:.06+e.D*.0007,l:T,c:[10,5.6,1.7],k:4,st:.010});
   PX.add({x:m[0]+n[0]*.5,y:m[1]+n[1]*.5,z:m[2]+n[2]*.5,vx:0,vy:0,vz:0,w:0,s:R(.55,.85),s2:.35,l:.03,c:[10,6,2.2],k:1});PX.add({x:m[0],y:m[1],z:m[2],vx:n[0]*70,vy:n[1]*70,vz:n[2]*70,w:0,s:.09,s2:.05,l:.03,c:[10,6,2.2],k:4,st:.018});
   if(i%2)PX.add({x:m[0],y:m[1]+.1,z:m[2]-.3,vx:R(-1,0),vy:R(.3,1.5),vz:0,w:.10,s:.16,s2:.8,l:.3,c:smoke(),a:.26,vr:R(-2,2)})}})}
-function unlock(skip){if(skip&&G.lock)G.lock.skip=G.t+4;if(G.lock){if(!G.lock.b)G.lock.w.reset();G.lock=null}} // 要塞の長い文だけは、護衛機を撃ちに離れても打った所まで残す
+function unlock(skip){if(G.lock)AN.fin=AN.now();if(skip&&G.lock)G.lock.skip=G.t+4;if(G.lock){if(!G.lock.b)G.lock.w.reset();G.lock=null}} // 要塞の長い文だけは、護衛機を撃ちに離れても打った所まで残す
 addEventListener('keydown',ev=>{if(ev.ctrlKey||ev.metaKey||ev.altKey)return;let k=ev.key;if((k==='Process'||k.length>1)&&/^Key[A-Z]$/.test(ev.code))k=ev.code[3];
  if(AN.open){if(k==='Escape'){ev.preventDefault();AN.show(false)}return}
  if(k==='Escape'){ev.preventDefault();if(ev.repeat)return;if(G.state==='play'){if(G.lock){unlock(1);G.esc=performance.now();A.cancel()}else if(performance.now()-(G.esc||0)>350)pause()}else if(G.state==='pause')resume();return}
@@ -126,7 +126,7 @@ addEventListener('keydown',ev=>{if(ev.ctrlKey||ev.metaKey||ev.altKey)return;let 
 
 /* ---------- 毎フレームの更新 ---------- */
 const Q0=new THREE.Quaternion,M0=new THREE.Matrix4,V0=V3(),E0=new THREE.Euler,ZZ=V3(1,1,1);
-function step(rd){G.ts=Math.min(1,G.ts+rd*.55);const d=rd*G.ts,S=STG[G.stage];G.t+=d;const play=G.state==='play',dkg=docking(),slow=dkg?.12:1; // 給油中は敵の接近をほぼ止める
+function step(rd){G.ts=Math.min(1,G.ts+rd*.55);const d=rd*G.ts,S=STG[G.stage];G.t+=d;const play=G.state==='play';if(play)AN.avail(!G.cine&&alive().some(e=>e.p>.03));const dkg=docking(),slow=dkg?.12:1; // 給油中は敵の接近をほぼ止める
  if(play&&!G.intro)G.playT+=d;X.u.uTime.value+=d;
  G.kick=Math.max(0,G.kick-rd*.8);const sp=G.sp*(1+G.kick*.5);G.oz=(G.oz-sp*d+32768*4)%32768;G.sz-=sp*d;X.u.uOff.value.z=G.oz;X.u.uSeaZ.value=G.sz;
  for(let i=G.q.length;i--;)if(G.q[i].t<=G.t)G.q.splice(i,1)[0].f();
@@ -219,7 +219,7 @@ function drawHud(){h.setTransform(HD,0,0,HD,0,0);h.clearRect(0,0,HW,HH);if(G.dem
 let HD=1;const touch=matchMedia('(pointer:coarse)').matches;
 function resize(){const r=$('stage').getBoundingClientRect();HW=Math.max(280,r.width);HH=Math.max(200,r.height);HD=Math.min(devicePixelRatio||1,2);hc.width=HW*HD;hc.height=HH*HD;HU=clamp(Math.min(HW/960,(HH+($('deck').offsetHeight||0)*.8)/640),.62,1.4);if(X.r)X.size(HW,HH);G.dirty=1}
 function hud(){if(G.demo)return;$('score').textContent=G.score.toLocaleString();$('wave').textContent=STG[G.stage].name+(G.wv<0?'':G.wv===3?(G.stage===SEA?'　空母戦':'　要塞戦'):'　第'+(G.wv+1)+'波');$('cb').hidden=G.combo<5;$('combo').textContent=G.combo}
-function show(s){G.state=s;$('cut').classList.remove('on');for(const i of['title','pause','over'])$(i).hidden=i!==s;$('hud').hidden=s==='title'||s==='over';$('bPause').hidden=s!=='play';$('kb').hidden=!(touch&&s==='play');$('deck').hidden=s!=='play'&&s!=='dying';$('hud').hidden=$('deck').hidden;$('tools').hidden=s==='play';resize()}
+function show(s){G.state=s;$('bAnaT').hidden=s!=='title';$('cut').classList.remove('on');for(const i of['title','pause','over'])$(i).hidden=i!==s;$('hud').hidden=s==='title'||s==='over';$('bPause').hidden=s!=='play';$('kb').hidden=!(touch&&s==='play');$('deck').hidden=s!=='play'&&s!=='dying';$('hud').hidden=$('deck').hidden;$('tools').hidden=s==='play';resize()}
 function best(){const b=store.get('best',{})[mode+lv+st0];$('best').textContent=b?'最高記録　'+b.toLocaleString()+' 点':'';$('modeN').textContent={ja:'漢字とかなをローマ字で打つ',en:'短い語から長い語まで',ch:'キーを1つずつ。指ならしに'}[mode];$('lvN').textContent=['ゆっくり近づく。敵は少なめ','ほどよい速さと数','速く、数も多い。被弾も重い'][lv]}
 function start(){A.init();document.activeElement?.blur();G.dead=0;PL.visible=true;G.oz=OZ[st0];setStage(st0);reset(false);AN.reset();G.cnt=st0*4;G.boss=false;show('play');A.stopM(.1);hud()}
 function habitUI(){const l=HB.list();$('bHab').textContent='打ち方の学習 '+(HB.on?'オン':'オフ');$('hab').textContent=!HB.on?'標準の綴り（ji、shi、chi など）で表示します。':l.length?'覚えた打ち方：'+l.join('、'):'まだ標準と違う打ち方は見つかっていません。';$('bHabR').disabled=!Object.keys(HB.d).length}
