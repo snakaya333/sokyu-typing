@@ -1,5 +1,5 @@
 // ステージ4「荒海」：戦艦・駆逐艦・空母・戦闘ヘリ・艦載戦闘機（すべてオリジナルのデザイン。単位m、艦首は-Z、喫水線がy=0）
-let mkDD,mkBB,mkCV,mkHeli,mkRotor,mkTRotor,mkNavy,HELI;
+let mkKeel,mkTur,mkDD,mkBB,mkCV,mkHeli,mkRotor,mkTRotor,mkNavy,HELI;
 {const M_=Mod.prototype,GY='#59626a',G2='#4e575f',G3='#666f77',DK='#2b3136',BK='#0d1013',H=(v,k)=>{const n=Math.sin(v*12.9898+k*78.233)*43758.5453;return n-Math.floor(n)};
 const hull=(x,y,z,n)=>y<1.1?['#1c1f22',.6,.05]:y<1.9?['#3a4147',.6,.05]:[H(Math.floor(z/9),Math.floor(y/3))>.55?G2:GY,.52,.12],dk=(x,y,z)=>[H(Math.floor(z/6),Math.floor(x/5))>.5?'#33393d':'#2f3539',.8,.02],sp=(x,y,z,n)=>n&&n[1]>.7?['#434b51',.7,.05]:[H(Math.floor(z/5),Math.floor(y/2.6))>.6?G3:GY,.5,.12];
 const F=[[0,1,2,3]];
@@ -13,7 +13,7 @@ M_.dome=function(x,y,z,r,p,ky=1){const P=[],I=[],N=14,K=7;for(let i=0;i<=K;i++)f
 // 船体 S:[z,喫水線の半幅,甲板の半幅,甲板の高さ]。舷側と甲板は別の面
 M_.ship=function(S,deck=dk,sub=5){const cr=(a,b,c,d,t)=>.5*(2*b+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t*t*t),R=[];for(let i=0;i<S.length-1;i++)for(let k=0;k<sub;k++){const g=j=>S[Math.max(0,Math.min(S.length-1,j))],t=k/sub;R.push([0,1,2,3].map(q=>q?Math.max(q<3?.05:0,cr(g(i-1)[q],g(i)[q],g(i+1)[q],g(i+2)[q],t)):g(i)[0]+(g(i+1)[0]-g(i)[0])*t))}R.push(S[S.length-1]);
  const C=F22.CG,sec=(s,r)=>[[s*r[1]*.9,-5,r[0]+C],[s*r[1],0,r[0]+C],[s*r[1],1.1,r[0]+C],...[.25,.5,.75,.92,1].map(t=>[s*(r[1]+(r[2]-r[1])*t**1.7),1.1+(r[3]-1.1)*t,r[0]+C])];
- for(const s of[1,-1])this.grid(R.map(r=>sec(s,r)),hull,0,s>0?1:0);this.grid(R.map(r=>[-1,-.6,-.2,.2,.6,1].map(t=>[t*r[2],r[3],r[0]+C])),deck,0,1);
+ for(const s of[1,-1])this.grid(R.map(r=>sec(s,r)),hull,0,s>0?0:1);this.grid(R.map(r=>[-1,-.6,-.2,.2,.6,1].map(t=>[t*r[2],r[3],r[0]+C])),deck,0,1);
  const e=R[R.length-1],a=sec(1,e),b=sec(-1,e);this.grid([a,b],hull,0,0);return this};
 // 窓の帯
 const win=(M,x,w,z0,z1,y,h=1)=>{const p=()=>['#0a1218',.08,.7];M.pr(x,w+.12,z0-.12,z1+.12,y,y+h,p)};
@@ -62,6 +62,14 @@ mkBB=function(){const M=new Mod,W=(x,y,z)=>[H(Math.floor(z/7),Math.floor(x/1.2))
  // 艦尾の射出機とクレーン、救命艇
  for(const s of[1,-1]){M.pr(s*8.4,1,98,116,10.4,11.6,()=>['#4a5258',.5,.3]);boat(M,s*15.4,13.6,62,10)}M.cy([0,9.8,126],[0,17,126],.6,.4,sp,8);M.cy([0,17,126],[-7,20,132],.35,.2,sp,6);
  rail(M,[[-8.6,-108],[-13.8,-84],[-18,-50],[-19.2,-10],[-19.2,40],[-17.2,80],[-12.8,112]],10.4);rail(M,[[8.6,-108],[13.8,-84],[18,-50],[19.2,-10],[19.2,40],[17.2,80],[12.8,112]],10.4);return M.geo()};
+/* 喫水線の下：赤い艦底塗装、ビルジ、推進軸4本とスクリュー、舵。沈没で船体が持ち上がったときだけ描く */
+mkKeel=()=>{const M=new Mod,S=[[-130,.5,-3],[-124,2,-8],[-108,6,-10.4],[-84,11.8,-11],[-50,17.8,-11.2],[-10,20,-11.2],[40,20,-11.2],[72,17.4,-10.8],[92,13,-8.6],[110,9.6,-5.6],[127,5.4,-2.6]],rd=(x,y,z)=>y>-1.9?['#17191b',.6,.05]:[H(Math.floor(z/8),Math.floor((y+Math.abs(x))/4))>.5?'#8c2a20':'#7c2a21',.72,.03],br=()=>['#a07a3a',.32,.85],st=()=>['#4a4f52',.5,.4];
+ for(const s of[1,-1]){M.grid(S.map(([z,w,k])=>[[w,-.9],[w*1.01,k*.55],[w*.93,k*.82],[w*.7,k*.97],[0,k]].map(p=>[s*p[0],p[1],z])),rd,0,s>0?1:0);
+  M.pr(s*18.6,.25,-40,46,-10.6,-9,rd);
+  for(const[x,z,y]of[[4.2,110,-8.4],[10.6,98,-8.8]]){M.cy([s*x,y+1.8,z-26],[s*x,y,z],.42,.42,st,8);M.cy([s*x,y,z-.6],[s*x,y,z+1.6],.75,.35,br,10);
+   for(let i=0;i<4;i++){const a=i/4*TAU+x,c=Math.cos(a),n=Math.sin(a),L=3,w=1.15;M.q([s*x+c*.5-n*.4,y+n*.5+c*.4,z-.3],[s*x+c*.5+n*.4,y+n*.5-c*.4,z+.5],[s*x+c*L+n*w,y+n*L-c*w,z+.9],[s*x+c*L-n*w,y+n*L+c*w,z-.5],br)}}}
+ M.pr(0,.45,113,120,-10,-3.6,rd);return M.geo()};
+mkTur=()=>{const M=new Mod;gun(M,0,0,3,20,.62,6.6,18,5.2);return M.geo()};
 /* ---------- 空母（全長333m） ---------- */
 const DY=19.4;// 甲板に並ぶ小さな機体
 const mini=(M,x,z,a,fold=0)=>{const c=Math.cos(a),s=Math.sin(a),y=DY+1.4,T=(u,v,w)=>[x+u*c+w*s,y+v,z-u*s+w*c],p=()=>['#7a838a',.45,.15],q=(...v)=>{M.q(...v.map(k=>T(...k)),p);M.q(...v.reverse().map(k=>T(...k)),p)};M.cy(T(0,.3,-8.5),T(0,.5,-3.5),.15,.95,p,8,0);M.cy(T(0,.5,-3.5),T(0,.5,6),1.0,.9,p,8);M.cy(T(0,1.25,-4.4),T(0,1.35,-1.6),.35,.5,()=>['#141a20',.08,.8],6);for(const k of[1,-1]){const w=fold?2.7:5.8;q([k*.8,.6,-2.5],[k*w,.6,2],[k*w,.6,3.6],[k*.8,.6,4]);if(fold)q([k*2.7,.6,.5],[k*2.5,3.4,1.4],[k*2.5,3.4,3],[k*2.7,.6,3.6]);q([k*.7,.5,5],[k*2.9,.5,7.2],[k*2.9,.5,8.2],[k*.7,.5,7.6]);q([k*1,.9,3],[k*1.9,3.6,5.6],[k*1.9,3.6,6.9],[k*1,.9,6.4])}M.cy(T(0,-1.4,-4.6),T(0,.2,-4.6),.15,.15,()=>[DK,.5],5);for(const k of[1,-1])M.cy(T(k*1.3,-1.4,1.8),T(k*.9,.2,1.8),.18,.18,()=>[DK,.5],5)};
@@ -69,7 +77,7 @@ mkCV=function(){const M=new Mod;M.ship([[-166,.3,8,DY-.6],[-158,2,11,DY-.6],[-14
  // 飛行甲板：左舷へ張り出した斜め甲板。外周の多角形を帯で作る
  const pl=[[-168,-11,11],[-150,-13,15],[-118,-19,20],[-96,-24,22],[-62,-37,27],[-30,-39.5,36],[30,-39.5,39],[84,-37,39],[96,-30,37],[130,-27,33],[158,-25,24],[166,-23,20]],at=z=>{for(let i=1;i<pl.length;i++)if(z<=pl[i][0]){const a=pl[i-1],b=pl[i],t=(z-a[0])/(b[0]-a[0]);return[a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]}return[pl[11][1],pl[11][2]]},C=F22.CG,Z=Array.from({length:112},(_,i)=>-168+i*334/111);
  const dp=(x,y,z)=>[H(Math.floor(z/8),Math.floor(x/6))>.5?'#30363a':'#2b3135',.86,.02];M.grid(Z.map(z=>{const[l,r]=at(z);return Array.from({length:15},(_,j)=>[l+(r-l)*j/14,DY,z+C])}),dp,0,1);
- for(const e of[0,1])M.grid(Z.map(z=>{const x=at(z)[e],k=e?1:-1;return[[x,DY,z+C],[x,DY-2.6,z+C],[Math.abs(x)>20?k*20.4+(x-k*20.4)*.45:x*.9,DY-6.6,z+C],[Math.abs(x)>20?k*20.3:x*.88,DY-9.5,z+C]]}),(x,y,z)=>y>DY-2.7?['#535c64',.55,.1]:[H(Math.floor(z/8),Math.floor(y/3))>.5?G2:'#434b52',.6,.1],0,e?1:0);M.q([-11,DY-6,-168],[11,DY-6,-168],[11,DY,-168],[-11,DY,-168],hull).q([20,DY-5,166],[-23,DY-5,166],[-23,DY,166],[20,DY,166],hull);
+ for(const e of[0,1])M.grid(Z.map(z=>{const x=at(z)[e],k=e?1:-1;return[[x,DY,z+C],[x,DY-2.6,z+C],[Math.abs(x)>20?k*20.4+(x-k*20.4)*.45:x*.9,DY-6.6,z+C],[Math.abs(x)>20?k*20.3:x*.88,DY-9.5,z+C]]}),(x,y,z)=>y>DY-2.7?['#535c64',.55,.1]:[H(Math.floor(z/8),Math.floor(y/3))>.5?G2:'#434b52',.6,.1],0,e?0:1);M.q([-11,DY-6,-168],[11,DY-6,-168],[11,DY,-168],[-11,DY,-168],hull).q([20,DY-5,166],[-23,DY-5,166],[-23,DY,166],[20,DY,166],hull);
  // 甲板の線：着艦帯（斜め）、発艦用の射出機、縁の線、番号
  const ln=(a,b,w,c='#c4c8c2',h=.32)=>{const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz),nx=dz/l*w/2,nz=-dx/l*w/2;M.q([a[0]-nx,DY+h,a[1]-nz],[b[0]-nx,DY+h,b[1]-nz],[b[0]+nx,DY+h,b[1]+nz],[a[0]+nx,DY+h,a[1]+nz],()=>[c,.8]);M.q([a[0]+nx,DY+h,a[1]+nz],[b[0]+nx,DY+h,b[1]+nz],[b[0]-nx,DY+h,b[1]-nz],[a[0]-nx,DY+h,a[1]-nz],()=>[c,.8])},A=[-3,160],B=[-31,-42],off=(p,d)=>[p[0]+d,p[1]];
  ln(off(A,-13),off(B,-5),1.1);ln(off(A,13),off(B,18),1.1);for(let i=0;i<13;i++){const f=t=>[A[0]+(B[0]-A[0])*t+3*t,A[1]+(B[1]-A[1])*t];ln(f(i/13),f((i+.55)/13),.9,'#d9c35a')}for(let i=0;i<4;i++){const z=128-i*13,x=-3-28*(160-z)/202;ln([x-12,z],[x+12,z],.35,'#7d8488')}
@@ -112,7 +120,7 @@ function cvShow(on){if(HV.cv){X.s.remove(HV.cv.m);HV.cv=null}if(!on)return;const
 const YAW={dd:.42,bb:.38,cv:.62};
 function placeSea(e,d){const c=X.cam,T=TY[e.ty],D=T.d0*Math.pow(T.d1/T.d0,Math.min(e.p,1)),k=ss(0,.3,e.p),th=Math.tan(29*Math.PI/180)*Math.min(c.aspect,1.75)*(c.aspect<1?1.25:1),u=lerp(e.u0,e.u,k)+Math.sin(G.t*.13+e.ph)*.02;
  let z=-D,y=Math.sin(G.t*.8+e.ph)*T.hv-.4,x=u*D*th*.82,rz=Math.sin(G.t*.55+e.ph)*.016,rx=Math.sin(G.t*.7+e.ph*2)*.008;
- if(e.sink){const s=e.sink;y-=s*s*T.dn;rz+=e.s*Math.min(.62,s*s*.030);rx-=Math.min(.30,s*s*.017);z+=s*60}
+ if(e.wr){const s=e.sink;z+=Math.min(s,16)*17;rz*=1-ss(0,2,s);rx*=1-ss(0,2,s)}else if(e.sink){const s=e.sink;y-=s*s*T.dn;rz+=e.s*Math.min(.62,s*s*.030);rx-=Math.min(.30,s*s*.017);z+=s*60}
  e.x=x;e.y=y+T.ey;e.z=z;e.D=Math.max(1,-z);e.sc=T.sc;e.m.position.set(x,y,z);e.m.scale.set(e.s*T.sc,T.sc,T.sc);e.m.rotation.set(rx,e.s*(Math.PI/2+YAW[e.ty])+Math.atan2(x,-z)*-.5,rz,'YXZ')}
 // 甲板の発艦位置（艦首の射出機）と、艦首の先を世界座標で返す
 const deckP=(c,z,y=22)=>{c.m.updateMatrixWorld();return V3(1.5,y,z).applyMatrix4(c.m.matrixWorld)};
@@ -133,8 +141,9 @@ const V40=()=>X.u.uVs.value,V41=()=>X.u.uVd.value;
 function seaStep(rd,d,sp){const vs=[];let hd=1e9;if(HV.cv){placeSea(HV.cv,d);vs.push(HV.cv)}
  for(const e of G.en){const T=TY[e.ty];if(e.ty==='heli'){e.rot[0].rotation.y+=rd*31;e.rot[1].rotation.x+=rd*44;hd=Math.min(hd,e.D);if(e.y<60&&e.D<900&&R()<d*26){const a=R(TAU),r=rnd(14,26);PX.add({x:e.x+Math.cos(a)*r,y:.8,z:e.z+Math.sin(a)*r,vx:Math.cos(a)*22,vy:rnd(1,5),vz:Math.sin(a)*22,w:.1,s:3,s2:12,l:.9,c:[.85,.9,.95],a:.42,vr:1})}}
   if(!T.sea)continue;vs.push(e);
-  if(e.sink){e.sink+=d;const L=T.len*.42;if(R()<d*(X.q>1?16:30)){const z=rnd(-L,L),p=V3(rnd(-6,6),8,z).applyMatrix4(e.m.matrixWorld);PX.add({x:p.x,y:Math.max(2,p.y),z:p.z,vx:rnd(-6,6),vy:rnd(16,40),vz:0,w:0,s:14,s2:62,l:rnd(1.4,2.4),h:R()<.5?1.1:.3,c:[.12,.115,.11],a:.9,vr:rnd(-.5,.5)});if(R()<.35)splash(p.x,p.z,rnd(9,18),0)}if(e.sink>5.2)e.dead=true;continue}
+  if(e.sink){e.sink+=d;if(e.wr)wreckStep(e,d);else{e.m.material.uniforms.uBrn.value=Math.min(.9,e.sink*.4);if(e.sink>5.2)e.dead=true}continue}
   // 損傷の煙と炎
+  if(e.hp<e.mx)e.m.material.uniforms.uBrn.value=.42*(1-e.hp/e.mx)+.08;
   if(e.hp<e.mx&&R()<d*20){const p=V3(rnd(-5,5),18,(e.ty==='cv'?[-60,60,-110,110]:[30,-50])[R(e.mx-e.hp)|0]||0).applyMatrix4(e.m.matrixWorld);PX.add({x:p.x,y:p.y,z:p.z,vx:rnd(-6,6),vy:rnd(14,30),vz:10,w:0,s:9,s2:52,l:rnd(1.6,2.6),h:.9,c:[.13,.12,.12],a:.88,vr:rnd(-.5,.5)})}
   // 対空機銃の曳光弾と高角砲の炸裂（演出。当たらない）
   if(!e.doom&&!G.demo&&e.p>.10&&(e.aa=(e.aa??rnd(.4,1.6))-d)<=0){e.aa=rnd(.8,2.0)*(e.ty==='dd'?1.3:1);const p=V3(-12,17,rnd(-.3,.3)*T.len).applyMatrix4(e.m.matrixWorld),q=[G.p.x+rnd(-26,26),G.p.y+rnd(6,34),20],tt=e.D/900+.35;for(let i=0;i<(X.q>1?5:8);i++)G.q.push({t:G.t+i*.055,f(){if(!e.sink)PX.add({x:p.x,y:p.y,z:p.z,vx:(q[0]-p.x)/tt,vy:(q[1]-p.y)/tt,vz:(q[2]-p.z)/tt,w:0,s:.30,s2:.12,l:tt,c:[9,3.4,.9],k:4,st:.022})}});
@@ -143,9 +152,50 @@ function seaStep(rd,d,sp){const vs=[];let hd=1e9;if(HV.cv){placeSea(HV.cv,d);vs.
  // 低空飛行のしぶき：機体の後流が海面をたたく
  if(PL.visible&&!G.demo&&R()<d*60)for(const s of[1,-1])PX.add({x:G.p.x+s*rnd(2,8),y:.6,z:rnd(-90,-50),vx:s*rnd(4,16),vy:rnd(5,15),vz:0,g:14,w:1,s:rnd(.10,.22),s2:.05,l:.5,c:[.55,.6,.66],k:4,st:.035});
  A.rotor(G.demo||G.state!=='play'?0:clamp(1-(hd-150)/1000,0,1)*.62);
- vs.sort((a,b)=>b.z-a.z);const n=X.u.uVn.value=Math.min(5,vs.length);for(let i=0;i<n;i++){const e=vs[i],T=TY[e.ty],h=e.m.rotation.y;V40()[i].set(e.x,e.z,Math.sin(h),Math.cos(h));V41()[i].set(T.len/2*T.sc,T.bm/2*T.sc,T.dk*T.sc,e.sink?Math.max(0,1-e.sink*.3):1)}}
-// 沈没の始まり：艦橋から艦尾へ誘爆が走る
-function sinkShip(e){e.sink=.001;e.doom=true;e.inc=0;const T=TY[e.ty],n=e.ty==='bb'?9:6;for(let i=0;i<n;i++)G.q.push({t:G.t+.05+i*.17,f(){const p=V3(rnd(-7,7),rnd(8,24),rnd(-.4,.4)*T.len).applyMatrix4(e.m.matrixWorld);boom(p.x,Math.max(6,p.y),p.z,rnd(24,46)*(e.ty==='bb'?1.25:1),i%2?0:tier(),{q:i%2,w:.02,rip:i%3?0:undefined});shake(.18)}});if(e.ty==='bb')G.q.push({t:G.t+1.7,f(){G.lf=-9;flash(.3);const p=V3(0,16,-66).applyMatrix4(e.m.matrixWorld);boom(p.x,p.y,p.z,100,0,{w:.02});shake(.9)}})}
+ vs.sort((a,b)=>b.z-a.z);const n=X.u.uVn.value=Math.min(5,vs.length);for(let i=0;i<n;i++){const e=vs[i],T=TY[e.ty],h=e.m.rotation.y;V40()[i].set(e.x,e.z,Math.sin(h),Math.cos(h));V41()[i].set(T.len/2*T.sc,T.bm/2*T.sc,T.dk*T.sc,e.wr?1+Math.min(.999,e.sink/e.wr.S):e.sink?Math.max(0,1-e.sink*.3):1)}}
+/* 沈没：誘爆→弾薬庫の大爆発→船体が折れる→折れ口から浸水し、艦首と艦尾が持ち上がって海中へ滑り落ちる
+   cut折れる位置 T0折れる時刻 S海面の泡が消えるまで ts動きの速さ k沈む深さの倍率 fire火点[x,y,z] part:[残る側,支点z,起き上がる角,横倒しの角,沈み始め,z範囲] */
+const WR={bb:{cut:-41,T0:2.3,S:20,ts:1,k:1,mag:[0,15,-70],fire:[[0,13,-36,1],[3,24,-16,1],[-4,17,12,1],[5,15,38,1],[0,14,66,1],[0,12,-47,0],[2,12,-78,0]],part:[[1,18,-.46,.52,4.6,-41,131],[-1,-74,.98,.42,2.4,-131,-41]]},
+ dd:{cut:6,T0:1.3,S:15,ts:1.35,k:.62,mag:[0,9,4],fire:[[0,10,14,1],[2,14,30,1],[0,12,48,1],[0,11,-4,0],[-3,18,-18,0],[0,11,-50,0]],part:[[1,44,-.92,.36,2.6,6,77],[-1,-38,.66,.62,3.4,-78,6]]}};
+function sinkShip(e){e.sink=.001;e.doom=true;e.inc=0;const W=WR[e.ty],T=TY[e.ty],old=e.m,g=new THREE.Group,bb=e.ty==='bb',w=e.wr={...W,br:0,acc:{},side:R()<.5?-1:1};
+ // 1隻を「残る側」の違う2つの船体に置き換える（折れるまでは同じ姿勢なので、つながって見える）
+ w.m=W.part.map(p=>{const m=new THREE.Mesh(GEO[e.ty],X.jetMat({uPan:bb?7:6,uCut:V3(W.cut,p[0],0),uBrn:.1}));m.material.side=THREE.DoubleSide;m.frustumCulled=false;if(bb){const q=new THREE.Mesh(GEO.keel,m.material);q.frustumCulled=false;m.add(q)}g.add(m);return m});g.material=w.m[0].material;g.position.copy(old.position);g.rotation.copy(old.rotation);g.scale.copy(old.scale);X.s.remove(old);X.s.add(g);e.m=g;g.updateMatrixWorld(true);
+ const at=(x,y,z)=>V3(x,y,z).applyMatrix4(e.m.matrixWorld),n=bb?8:4;A.groan(.5,clamp(e.x/900,-1,1));
+ for(let i=0;i<n;i++)G.q.push({t:G.t+.05+i*W.T0/(n+1.5),f(){if(e.out)return;const p=at(rnd(-6,6),rnd(9,22),lerp(T.len*.38,W.mag[2],i/(n-1))+rnd(-8,8));boom(p.x,Math.max(6,p.y),p.z,rnd(20,36)*(bb?1.2:1),i%3?0:tier(),{q:i%2,w:.02,rip:i%3?0:undefined});shake(.14)}});
+ // 弾薬庫の誘爆：火柱、海面を走る衝撃波、立ち上がる黒煙の柱
+ G.q.push({t:G.t+W.T0,f(){if(e.out)return;w.br=1;const p=at(...W.mag),k=bb?1:.55;G.lf=-9;flash(bb?.34:.18);boom(p.x,p.y+18*k,p.z,118*k,0,{w:.01});boom(p.x+rnd(-20,20),p.y+70*k,p.z,70*k,0,{q:1,w:.01,rip:0});shake(bb?1:.5);A.groan(1,clamp(e.x/900,-1,1));
+  for(let i=0;i<34;i++){const a=i/34*TAU,v=rnd(95,150)*k;PX.add({x:p.x,y:2.5,z:p.z,vx:Math.cos(a)*v,vy:rnd(1,6),vz:Math.sin(a)*v,dr:1.5,w:0,s:9*k,s2:46*k,l:rnd(1.1,1.8),c:[.85,.88,.9],a:.55,vr:rnd(-1,1)})}
+  for(let i=0;i<26;i++)PX.add({x:p.x,y:p.y,z:p.z,vx:rnd(-70,70)*k,vy:rnd(50,150)*k,vz:rnd(-70,70)*k,g:34,dr:.12,w:0,s:rnd(1.2,3),s2:.4,l:rnd(2,4),c:[9,3.6,.9],k:4,st:.05});
+  if(bb){for(const m of w.m)m.material.uniforms.uCut.value.z=1;const m=new THREE.Mesh(GEO.tur,X.jetMat({uPan:7,uBrn:.8}));m.frustumCulled=false;m.position.copy(at(0,14,-78));m.quaternion.setFromRotationMatrix(e.m.matrixWorld);m.scale.setScalar(T.sc);X.s.add(m);e.tur={m,v:V3(rnd(-34,34),rnd(74,88),rnd(4,26)),r:V3(rnd(-1.6,1.6),rnd(-.8,.8),rnd(1.2,2.2)*(R()<.5?-1:1))}}}})}
+// 一定の割合で粒子を出す（フレームの長さに左右されない）
+const emit=(w,k,rate,d,f)=>{let a=(w.acc[k]||0)+rate*d*(X.q>1?.5:1);while(a>=1){a--;f()}w.acc[k]=a};
+function wreckStep(e,d){const w=e.wr,T=TY[e.ty],s=e.sink,bb=e.ty==='bb',k=bb?1:.62,u=Math.max(0,s-w.T0)*w.ts,P=V3(),wp=(m,x,y,z)=>P.set(x,y,z).applyMatrix4(m.matrixWorld);
+ // 姿勢：折れる前は少しずつ傾いて沈み込む。折れた後は支点まわりに起き上がり、加速しながら滑り落ちる
+ w.part.forEach((p,i)=>{const m=w.m[i],[,pz,pit,rol,t1]=p,u2=Math.max(0,u-t1),rl=w.side*(.11*ss(0,w.T0,s)+rol*ss(.3,8,u)),pi=pit*(.10*ss(0,1.6,u)+.90*ss(1,t1+4.2,u)),sg=Math.sin(u*2.1+i)*.006*ss(0,1,u);m.rotation.set(pi+sg,0,rl,'XZY');P.set(0,2,pz).applyEuler(m.rotation);const dy=-2.2*ss(0,w.T0,s)-(5*ss(0,3,u)+(i?2.7:2.9)*Math.pow(u2,1.65))*w.k;m.position.set(-P.x,2-P.y+dy,pz-P.z-p[0]*-2.5*ss(0,3,u));m.visible=dy>-150*w.k;m.material.uniforms.uBrn.value=Math.min(1,.12+s*.22+w.br*.25)});
+ e.m.updateMatrixWorld(true);
+ // 火点：炎と、風に流される黒煙。海面に触れた所は湯気に変わる
+ const live=w.fire.filter(f=>f[2]>-99).map(f=>{const q=wp(w.m[f[3]?0:1],f[0],f[1],f[2]);return[q.x,q.y,q.z]}),dry=live.filter(q=>q[1]>5),wet=live.filter(q=>q[1]<=5&&q[1]>-9);
+ if(dry.length){const pk=()=>dry[Math.random()*dry.length|0],on=ss(0,1.5,s);emit(w,'f',(8+dry.length*5)*on,d,()=>{const q=pk();PX.add({x:q[0]+rnd(-6,6)*k,y:q[1],z:q[2]+rnd(-6,6)*k,vx:rnd(-3,7),vy:rnd(12,26)*k,vz:rnd(0,8),w:0,s:rnd(6,10)*k,s2:rnd(13,21)*k,l:rnd(.45,.9),h:1.3,c:[.10,.09,.08],a:.95,vr:rnd(-1.2,1.2)})});
+  emit(w,'s',(5+dry.length*2.2)*on,d,()=>{const q=pk();PX.add({x:q[0]+rnd(-5,5),y:q[1]+8*k,z:q[2],vx:rnd(6,16),vy:rnd(20,36)*k,vz:rnd(2,12),dr:.18,w:0,s:rnd(13,19)*k,s2:rnd(72,112)*k,l:rnd(5,7.6),h:R()<.3?.5:0,c:[.027,.029,.033],a:.93,vr:rnd(-.35,.35)})});
+  emit(w,'l',3,d,()=>{const q=pk();LT.add(q[0],q[1]+6,q[2],46*k,[2.6*rnd(.6,1),1.0*rnd(.6,1),.25],.45)})}
+ emit(w,'w',wet.length*9,d,()=>{const q=wet[Math.random()*wet.length|0];PX.add({x:q[0]+rnd(-9,9),y:2,z:q[2]+rnd(-9,9),vx:rnd(0,12),vy:rnd(18,38)*k,vz:rnd(0,8),dr:.4,w:0,s:14*k,s2:rnd(56,84)*k,l:rnd(2.2,3.6),c:[.40,.41,.42],a:.34,vr:rnd(-.6,.6)})});
+ // 弾薬庫から噴き上がる煙の柱（根元は火、上はきのこ状に広がる）
+ if(w.br&&u<3.4){const f=1-u/3.4;P.set(...w.mag).applyMatrix4(w.m[1].matrixWorld);const x=P.x,z=P.z,y=Math.max(4,P.y);emit(w,'c',26*f+4,d,()=>PX.add({x:x+rnd(-14,14)*k,y,z:z+rnd(-10,10)*k,vx:rnd(-9,18)*k,vy:rnd(55,118)*k*(.45+.55*f),vz:rnd(-6,10),dr:.42,w:0,s:rnd(20,30)*k,s2:rnd(105,165)*k,l:rnd(7,11),c:[.029,.030,.033],a:.95,vr:rnd(-.3,.3)}));emit(w,'h',30*f*f,d,()=>PX.add({x:x+rnd(-10,10)*k,y,z:z+rnd(-8,8)*k,vx:rnd(-12,14)*k,vy:rnd(50,95)*k,vz:0,dr:.8,w:0,s:rnd(14,22)*k,s2:rnd(40,64)*k,l:rnd(.9,1.6),h:1.4,c:[.09,.08,.07],a:.95,vr:rnd(-1,1)}));
+  emit(w,'d',7*f+1,d,()=>splash(x+rnd(-190,190)*k,z+rnd(-120,120)*k,rnd(4,11)*k,0))}
+ // 喫水線の泡立ちと、持ち上がった船体から流れ落ちる海水
+ w.part.forEach((p,i)=>{const m=w.m[i];if(!m.visible)return;emit(w,'b'+i,(14+44*ss(0,3,u))*(w.br?1:.4),d,()=>{const z=rnd(p[5],p[6]),h=rnd(-4,16),q=wp(m,rnd(-1,1)*T.bm*.5,h,z);if(Math.abs(q.y)<9)PX.add({x:q.x+rnd(-5,5),y:1.2,z:q.z+rnd(-3,9),vx:rnd(-7,7),vy:rnd(2,13)*k,vz:rnd(-2,8),g:9,w:0,s:rnd(3,6)*k,s2:rnd(13,24)*k,l:rnd(.7,1.3),c:[.62,.66,.69],a:.30,vr:rnd(-1,1)})});
+  if(u>1)emit(w,'r'+i,60,d,()=>{const z=lerp(p[5],p[6],R()),q=wp(m,rnd(-1,1)*T.bm*.48,rnd(-1,3),z);if(q.y>7)PX.add({x:q.x,y:q.y,z:q.z,vx:rnd(-2,2),vy:-2,vz:rnd(0,3),g:20,w:0,s:rnd(.18,.34),s2:.1,l:Math.min(1.6,Math.sqrt(q.y/10)),c:[.42,.46,.50],k:4,st:.07})});
+  // 先端が没する瞬間の水柱
+  const tip=wp(m,0,6,i?p[5]:p[6]);if(u>2&&tip.y<0&&!w['t'+i]){w['t'+i]=1;for(let j=0;j<4;j++)G.q.push({t:G.t+j*.22,f(){splash(tip.x+rnd(-16,16),tip.z+rnd(-10,10),rnd(20,32)*k,0)}});A.naval(.35,clamp(e.x/900,-1,1))}});
+ // 流れ出た重油が海面で燃え、船が消えたあとも黒煙を上げ続ける
+ if(u>3){const f=ss(3,6,u)*(1-ss(w.S*.66,w.S*.94,s)),pt=()=>{const i=Math.random()*5|0;return[e.x+[-92,-48,6,57,101][i]*k+rnd(-13,13)*k,e.z+[8,-16,14,-9,11][i]*k+rnd(-5,5)*k]};
+  emit(w,'o',34*f,d,()=>{const q=pt();PX.add({x:q[0],y:1.5,z:q[1],vx:rnd(-2,6),vy:rnd(6,15)*k,vz:rnd(0,8),w:0,s:rnd(3,6)*k,s2:rnd(8,14)*k,l:rnd(.4,.8),h:1.3,c:[.10,.09,.08],a:.95,vr:rnd(-1.4,1.4)})});
+  emit(w,'p',8*f,d,()=>{const q=pt();PX.add({x:q[0],y:9*k,z:q[1],vx:rnd(6,15),vy:rnd(16,28)*k,vz:rnd(3,12),dr:.16,w:0,s:rnd(8,13)*k,s2:rnd(52,86)*k,l:rnd(4.5,7),c:[.027,.029,.033],a:.85,vr:rnd(-.35,.35)})})}
+ // 沈んだあとも空気が噴き出す
+ if(u>8&&s<w.S*.86)emit(w,'a',2.4,d,()=>splash(e.x+rnd(-70,70)*k,e.z+rnd(-24,24),rnd(6,15)*k,0));
+ // 吹き飛んだ主砲塔
+ const t=e.tur;if(t){t.v.y-=26*d;t.m.position.addScaledVector(t.v,d);t.m.rotation.x+=t.r.x*d;t.m.rotation.y+=t.r.y*d;t.m.rotation.z+=t.r.z*d;const q=t.m.position;emit(w,'t',26,d,()=>PX.add({x:q.x,y:q.y,z:q.z,vx:rnd(-3,3),vy:rnd(-2,5),vz:0,w:0,s:7,s2:rnd(20,30),l:rnd(1.1,2),h:R()<.5?1.1:0,c:[.07,.065,.06],a:.85,vr:rnd(-1,1)}));if(q.y<-6){splash(q.x,q.z,34,0);splash(q.x,q.z,24,0);X.s.remove(t.m);e.tur=null}}
+ if(s>w.S)e.dead=true}
 // 出現する敵の種類：波が進むほど船と大型艦が増える
 function seaPick(w,es){const n=k=>G.en.filter(e=>e.ty===k&&!e.doom).length,c=!!carrier(),r=Math.random();if(es)return r<.42?'heli':'navy';const sea=n('dd')+n('bb');if(G.sN===0)return'dd';if(w>=1&&!n('bb')&&!G.bbN){G.bbN=1;return'bb'}if(w===2&&!n('bb')&&G.bbN===1&&G.left<=4){G.bbN=2;return'bb'}if(sea<(w?2:1)&&r<.34)return'dd';return r<.62?'heli':'navy'}
 // 要塞戦の文章（空母用）

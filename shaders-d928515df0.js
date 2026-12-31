@@ -118,11 +118,13 @@ void main(){vec3 V=vP-uCam;float D=length(V);vec3 v=V/D;vec2 w=vec2(vP.x,vP.z+uO
  // 艦艇：船体の映り込み、舷側と艦尾の白波、艦首から広がる引き波
  float fw=0.;for(int i=0;i<5;i++){if(i>=uVn)break;vec4 S=uVs[i],T=uVd[i];vec2 dp=vP.xz-S.xy,B=vec2(-S.z,-S.w),Q=vec2(-B.y,B.x);float al=-dot(dp,B),ac=dot(dp,Q),L=T.x;
   if(abs(al-L*2.)>L*7.||abs(ac)>L*2.2+1200.)continue;
-  if(uHQ>.5){vec3 r3=normalize(reflect(v,normalize(vec3(-s.x*.22,1.,-s.y*.22))));float dn=dot(r3.xz,Q),tt=-ac/(abs(dn)<.02?.02*sign(dn+1e-4):dn);if(tt>0.){float a2=al-dot(r3.xz,B)*tt,y=max(r3.y,.004)*tt,q=a2/L;float hh=T.z*(1.+.35*smoothstep(-.6,-1.,q))+T.z*1.9*smoothstep(.34,.10,abs(q+.08));float m=smoothstep(1.02,.97,abs(q))*smoothstep(hh*1.06,hh*.86,y)*T.w;rf=mix(rf,haze(vec3(.075,.085,.095)*(uSunC*.22+uAmb*1.1),V),m*.86);}}
+  if(uHQ>.5){vec3 r3=normalize(reflect(v,normalize(vec3(-s.x*.22,1.,-s.y*.22))));float dn=dot(r3.xz,Q),tt=-ac/(abs(dn)<.02?.02*sign(dn+1e-4):dn);if(tt>0.){float a2=al-dot(r3.xz,B)*tt,y=max(r3.y,.004)*tt,q=a2/L;float hh=T.z*(1.+.35*smoothstep(-.6,-1.,q))+T.z*1.9*smoothstep(.34,.10,abs(q+.08));float m=smoothstep(1.02,.97,abs(q))*smoothstep(hh*1.06,hh*.86,y)*min(T.w,1.)*(1.-smoothstep(.08,.55,T.w-1.));rf=mix(rf,haze(vec3(.075,.085,.095)*(uSunC*.22+uAmb*1.1),V),m*.86);}}
   float n1=texture2D(uN2,vec2(ac/46.,al/90.-uTime*.32)).r,n2=texture2D(uN2,vec2(ac/15.,al/31.-uTime*.8)).g,nz=smoothstep(.30,.72,n1*.55+n2*.5);
   float hw=T.y*(1.-pow(clamp(-al/L,0.,1.),2.6)),od=abs(ac)-hw;float side=step(abs(al),L)*smoothstep(6.+5.*smoothstep(-1.,1.,al/L),0.,od)*(.12+.88*nz);
   float ab=al+L,vv=T.y*.2+ab*.17,th=5.+ab*.035;float bow=step(0.,ab)*smoothstep(th,0.,abs(abs(ac)-vv))*exp(-ab/(L*2.4))*(.35+.75*nz);
-  float as=al-L,ws=T.y*.85+as*.045;float st=step(0.,as)*smoothstep(ws,ws*.45,abs(ac))*exp(-as/(L*4.))*(.25+.85*nz);fw=max(fw,max(side*.95,max(bow*.85,st*.85))*T.w);}
+  float as=al-L,ws=T.y*.85+as*.045;float st=step(0.,as)*smoothstep(ws,ws*.45,abs(ac))*exp(-as/(L*4.))*(.25+.85*nz);fw=max(fw,max(side*.95,max(bow*.85,st*.85))*min(T.w,1.)*(1.-smoothstep(0.,.22,T.w-1.)));
+  if(T.w>1.){float sk=T.w-1.,ev=smoothstep(.03,.18,sk)*(1.-smoothstep(.72,1.,sk));vec2 lp=vec2(ac,al);float n3=texture2D(uN2,lp/61.+uTime*.012).r,n4=texture2D(uN2,lp/17.-uTime*.03).g,rr=length(vec2(ac/(T.y*2.2+L*.22),al/(L*1.08)))+(n3-.5)*.7; // 沈む船のまわりの泡立ちと重油
+   bo=mix(bo,vec3(.004,.005,.006),smoothstep(1.75,.7,rr)*ev*.8);float n5=texture2D(uN2,lp/6.3+uTime*.05).b;fw=max(fw,smoothstep(.95,.15,rr)*smoothstep(.50,.80,n3*.40+n4*.42+n5*.28)*ev*.72);}}
  vec3 c=mix(bo,rf,F);c+=blast(vec3(vP.x,0.,vP.z),N,.3)*.05;{vec3 H2;for(int i=0;i<4;i++){if(uLP[i].w<=0.)continue;vec3 l=normalize(uLP[i].xyz-vP);H2=normalize(l-v);float q=max(dot(N,H2),0.);c+=uLC[i]*pow(q,90.)*.35/(1.+pow(length(uLP[i].xyz-vP)/(uLP[i].w*5.),2.));}}
  vec3 H=normalize(uSun-v);float nh=max(dot(N,H),0.),a=mix(.10,.21,far),a2=a*a,q=nh*nh*(a2-1.)+1.;
  float sp=a2/(3.1416*q*q);float gl=mix(texture2D(uN2,w/64.+s).g*1.7,1.,smoothstep(500.,5000.,D));
@@ -162,13 +164,15 @@ void main(){vO=position;vON=normal;mat4 m=modelMatrix;
 m=m*instanceMatrix;
 #endif
 vec4 w=m*vec4(position,1.);vP=w.xyz;mat3 r=mat3(m);vN=r*normal;vAx=r[0];vAy=r[1];vAz=r[2];vAO=aAO;vC=aCol;vM=aMat;vS=uShM*w;gl_Position=projectionMatrix*viewMatrix*w;}`;
-GL.jetF=GL.sky+`varying vec3 vP,vN,vC,vM,vO,vON,vAx,vAy,vAz;varying float vAO;varying vec4 vS;uniform float uPan,uHit,uUseS,uWin,uPow,uDec,uGlass,uShPx;uniform vec3 uPiv;uniform sampler2D uDT,uDB,uDS;uniform sampler2D uShD;uniform samplerCube uEnv;uniform vec3 uSeaC;
+GL.jetF=GL.sky+`varying vec3 vP,vN,vC,vM,vO,vON,vAx,vAy,vAz;varying float vAO;varying vec4 vS;uniform float uPan,uHit,uUseS,uWin,uPow,uDec,uGlass,uShPx;uniform vec3 uPiv,uCut;uniform float uBrn;uniform sampler2D uDT,uDB,uDS;uniform sampler2D uShD;uniform samplerCube uEnv;uniform vec3 uSeaC;
 float ln(float x,float w){float f=abs(fract(x)-.5);float a=fwidth(x);return smoothstep(w+a,w,.5-f)*clamp(w*2./a,0.,1.);}
 float shd(float nl){if(uUseS<.5)return 1.;vec3 p=vS.xyz/vS.w*.5+.5;float s=0.,bi=mix(.0032,.0009,nl);if(uHQ>1.5){float a=6.283*fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584))));for(int i=0;i<16;i++){float r=sqrt((float(i)+.5)/16.)*uShPx*3.2,t=a+float(i)*2.39996;s+=step(p.z-bi,texture2D(uShD,p.xy+vec2(cos(t),sin(t))*r).r);}return s/16.;}
  for(int i=0;i<9;i++){vec2 o=vec2(float(i%3)-1.,float(i/3)-1.)*uShPx;s+=step(p.z-bi*1.4,texture2D(uShD,p.xy+o).r);}return s/9.;}
 // 塗装の図面：上面・下面・側面のどれを使うかを面の向きで選ぶ
 vec4 dtex(vec3 b,int k,float bias){if(k==0)return texture2D(uDT,vec2(b.x/14.+.5,b.z/20.),bias);if(k==1)return texture2D(uDB,vec2(b.x/14.+.5,b.z/20.),bias);return texture2D(uDS,vec2(b.z/20.,(vON.x>0.?0.:.5)+(3.4-b.y)*.1),bias);}
-void main(){vec3 N=normalize(vN+vec3(0.,1e-5,0.));if(!gl_FrontFacing)N=-N;vec3 V=normalize(uCam-vP);vec3 o=vO/uPan;vec3 an=abs(vON);
+void main(){float cd=99.; // 折れた船体：ギザギザの面で切り、弾け飛んだ砲塔の跡を抜く
+ if(uCut.y!=0.){float jg=sin(vO.x*.55)*1.6+sin(vO.y*1.3+vO.x*.2)*1.2+(texture2D(uN2,vO.xy*.05).r-.5)*7.;cd=(vO.z-uCut.x-jg)*uCut.y;if(cd<0.||(uCut.z>.5&&abs(vO.z+78.)<15.&&vO.y>12.5))discard;}
+ vec3 N=normalize(vN+vec3(0.,1e-5,0.));if(!gl_FrontFacing)N=-N;vec3 V=normalize(uCam-vP);vec3 o=vO/uPan;vec3 an=abs(vON);
  vec2 q=an.y>.5?o.xz:(an.x>.5?o.zy:o.xy);float ro=vM.x,me=vM.y;vec3 c=vC;float ao=vAO>1.5?vAO-2.:vAO;bool skin=uDec>.5&&vAO>1.5;
  vec4 g=texture2D(uN2,q*.11),g2=texture2D(uN2,vec2(q.x*.9,q.y*.06));float flake=0.;
  if(uGlass>.5){ao=1.;if(vAO<.19){c=vec3(.046,.053,.061);ro=.45;me=.1;}}
@@ -185,6 +189,10 @@ void main(){vec3 N=normalize(vN+vec3(0.,1e-5,0.));if(!gl_FrontFacing)N=-N;vec3 V
  else if(uDec<.5&&me<.85){float row=floor(q.y*.62);float pl=max(ln(q.y*.62,.006),ln(q.x*.85+fract(row*.37)*1.,.006));float rv=smoothstep(.10,.04,length(fract(q*vec2(6.,6.))-.5))*max(ln(q.y*.62,.06),ln(q.x*.85+fract(row*.37),.06));
  float pv=fract(sin(dot(vec2(row,floor(q.x*.85+fract(row*.37))),vec2(12.99,78.2)))*43758.5);c*=1.-.55*pl;c*=.93+.12*pv;c*=.86+.28*g.r;c*=1.-.25*smoothstep(.55,.8,g2.g)*(1.-an.y*.3);c*=1.-.25*rv;ro=clamp(ro+(g.g-.5)*.22+(pv-.5)*.08,.12,1.);}
  if(uDec>.5&&!skin&&uGlass<.5){vec3 b=vO+uPiv;b.z+=9.9;if(abs(b.x)<.62&&b.y>.55&&b.z>2.42&&b.z<5.5){c*=.42;ao*=.7;}}
+ float emb=0.;if(uBrn>0.){float bn=texture2D(uN2,vec2(vO.z*.0034+vO.x*.002,vO.y*.0016)).r*.75+texture2D(uN2,vec2(vO.z*.021,vO.y*.005)+.3).g*.35,ht=exp(-cd/8.);if(uCut.z>.5)ht=max(ht,smoothstep(14.,5.,length(vO.xz-vec2(0.,-78.)))*step(9.,vO.y)*.8);
+  float b=clamp(smoothstep(.98-uBrn*.95,1.62-uBrn*.95,bn+ht*.8),0.,.93);b*=mix(.30,1.,smoothstep(-2.5,0.,vO.y));c=mix(c,vec3(.011,.010,.009),b);ro=mix(ro,.88,b);me*=1.-b;
+  if(!gl_FrontFacing&&uCut.y!=0.){c=vec3(.016)+.035*step(.84,fract(vO.y/2.7));ro=.9;me=0.;ht=max(ht,.35*exp(-cd/26.));}
+  float fl=texture2D(uN2,vO.zy*.035+vec2(uTime*.05,-uTime*.21)).g;emb=ht*ht*smoothstep(.36,.80,fl)*uBrn;} // 焦げと、破口の奥の火
  float nl=max(dot(N,uSun),0.),nv=max(dot(N,V),.03);vec3 H=normalize(uSun+V);float nh=max(dot(N,H),0.),a=ro*ro,a2=a*a,dd=nh*nh*(a2-1.)+1.;
  vec3 f0=mix(vec3(.045),c,me);if(skin)f0=mix(vec3(.05),c*1.9,.45);vec3 F=f0+(1.-f0)*p5(dot(H,V));float vis=.25/mix(nl*nv,.5*(nl+nv),a+.05);
  float sh=shd(max(dot(normalize(vN),uSun),0.));vec3 Fe=f0+(max(vec3(1.-ro),f0)-f0)*p5(nv)*(skin?.75:1.);
@@ -195,7 +203,7 @@ void main(){vec3 N=normalize(vN+vec3(0.,1e-5,0.));if(!gl_FrontFacing)N=-N;vec3 V
  vec3 L=c*(1.-me)*(uSunC*nl*sh+irr*ao*(.45+.55*ao));
  L+=uSunC*nl*sh*F*min(a2/(3.1416*dd*dd)*vis,24.);L+=en*Fe*so*(me>.85?1.:.85);
  if(flake>0.){float a3=.30,w=nh*nh*(a3-1.)+1.;L+=uSunC*nl*sh*vec3(.018,.0185,.0195)*min(a3/(3.1416*w*w)*vis,6.);} // 金属粉入り塗料の広い照り
- L+=c*vM.z*uPow;L+=blast(vP,N,.15)*(c*(1.-me*.6)+Fe*.25)*ao;
+ L+=c*vM.z*uPow+emb*vec3(5.2,1.35,.20);L+=blast(vP,N,.15)*(c*(1.-me*.6)+Fe*.25)*ao;
  if(uWin>.5){vec2 w=vec2(an.x>.5?vO.z:vO.x,vO.y);vec2 id=floor(w/vec2(3.4,4.2));float r=fract(sin(dot(id,vec2(41.3,289.1)))*43758.5);vec2 f=fract(w/vec2(3.4,4.2));L+=(1.-an.y)*step(.80,r)*step(.25,f.x)*step(f.x,.75)*step(.35,f.y)*step(f.y,.65)*vec3(1.,.72,.38)*3.2;}
  L+=uHit*vec3(3.,.7,.2);
  if(uGlass>.5&&vAO>=.19){vec3 sharp=uHQ>1.5?min(textureLod(uEnv,R,.6).rgb,vec3(7.))*(1.-.6*uNight):en;float fr=.045+.955*p5(nv);vec3 gl=sharp*(fr+.19)*vec3(1.,.74,.38)+min(uSunC*nl*sh*a2/(3.1416*dd*dd)*.08,vec3(24.));float al=clamp(.40+fr,0.,1.);gl_FragColor=vec4(clamp(vec3(.075,.040,.010)*(uAmb+uSunC*.12)+gl/max(al,.05)*.9,0.,60.),al);return;}

@@ -20,7 +20,7 @@ function setup(){
  const cg=new THREE.CylinderGeometry(.16,.55,1,20,14,true).rotateX(Math.PI/2);cg.translate(0,0,.5);{const u=cg.attributes.uv,p=cg.attributes.position;for(let i=0;i<u.count;i++)u.setY(i,p.getZ(i))}
  G.abM=X.mat(GL.abV,GL.abF,{uPow2:5,uAbC:RGB(.35,.55,1.4)},{transparent:true,depthWrite:false,depthTest:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending});
  for(const x of[.672,-.672]){const m=new THREE.Mesh(cg,G.abM);m.frustumCulled=false;m.matrixAutoUpdate=false;m.ox=x;m.renderOrder=6;X.fx.add(m);AB.push(m)}
- GEO.rotor=mkRotor();GEO.trotor=mkTRotor();CH=new THREE.InstancedMesh(mkChunk(),X.jetMat({uPan:3}),110);CH.frustumCulled=false;CH.instanceMatrix.setUsage(THREE.DynamicDrawUsage);X.s.add(CH);G.ch=Array.from({length:110},()=>({l:0}));G.chi=0;
+ GEO.tur=mkTur();GEO.keel=mkKeel();GEO.rotor=mkRotor();GEO.trotor=mkTRotor();CH=new THREE.InstancedMesh(mkChunk(),X.jetMat({uPan:3}),110);CH.frustumCulled=false;CH.instanceMatrix.setUsage(THREE.DynamicDrawUsage);X.s.add(CH);G.ch=Array.from({length:110},()=>({l:0}));G.chi=0;
  for(const s of[-1,1]){const n=46,g=new THREE.BufferGeometry,I=[];g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*6),3));g.setAttribute('aA',new THREE.BufferAttribute(new Float32Array(n*2),1));for(let i=0;i<n-1;i++){const a=i*2;I.push(a,a+1,a+2,a+1,a+3,a+2)}g.setIndex(I);const m=new THREE.Mesh(g,X.mat(GL.ribV,GL.ribF,{uRC:RGB(1,1,1)},{transparent:true,depthWrite:false,depthTest:false,side:THREE.DoubleSide,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor}));m.frustumCulled=false;m.renderOrder=4;X.fx.add(m);RIB.push({m,g,n,s,h:[]})}
  tankerSetup()}
 // 胴体・風防・操縦席と、動く尾翼・フラップ・弾倉扉を組み合わせる
@@ -52,7 +52,7 @@ const flash=v=>{if(fx&&G.t-(G.lf??-9)>.4){G.lf=G.t;G.fl=Math.max(G.fl,v)}};
 
 /* ---------- 進行 ---------- */
 function reset(demo){cvShow(0);for(const e of G.en)drop(e);for(const m of G.mi)X.s.remove(m.m);PX.l=[];LT.l=[];VOL.l=[];Object.assign(G,{demo,en:[],mi:[],q:[],t:0,ts:1,lock:null,score:0,combo:0,maxC:0,keys:0,hit:0,bad:{},kills:0,gauge:0,hp:100,playT:0,left:0,spawnT:1,wv:-1,cnt:0,last:'',nAt:-9,lf:-9,ban:null,say:null,cine:0,end:0,intro:demo?0:3.2,red:0,fl:0,rip:[],pops:[],tkn:TKN,tkT:.6});G.radio=[];G.combo=0;G.bay=G.gun=0;$('log').textContent='';if(!demo){hud();G.q.push({t:2.6,f:nextWave})}}
-const drop=e=>{X.s.remove(e.m)};
+const drop=e=>{e.out=1;X.s.remove(e.m);if(e.tur)X.s.remove(e.tur.m)};
 const say=(w,s)=>{if(!G.demo)G.radio.push([w,s])};
 // 通信ログ：左に味方と管制塔、右に自機、傍受した敵の声は赤
 function chat(w,s){const l=$('log'),li=document.createElement('li'),b=document.createElement('b'),tm=document.createElement('time'),p=document.createElement('p'),t=Math.max(0,G.playT|0);for(const x of l.querySelectorAll('.new')){x.classList.remove('new');x.lastChild.textContent=x.dataset.s}

@@ -1,7 +1,7 @@
 // 効果音とBGM（すべてWeb Audioで合成）
 window.SND={};
 // 音源はfetchではなく<script>で読む。zipを解凍してHTMLを直接開いた場合（file://）、fetchはブラウザに止められるため
-const sndFile=f=>new Promise((ok,ng)=>{const e=document.createElement('script');e.src=({"se": "snd/se-97ccf854b6.js", "se2": "snd/se2-f670226a44.js", "bgm_s0": "snd/bgm_s0-2c9b3fed3e.js", "bgm_s1": "snd/bgm_s1-1e7897de7f.js", "bgm_s2": "snd/bgm_s2-d584967b54.js", "bgm_s3": "snd/bgm_s3-84bf76ec6e.js", "bgm_boss": "snd/bgm_boss-1e335fd4bb.js"})[f];e.onload=()=>{e.remove();ok()};e.onerror=()=>{e.remove();ng(Error(f))};document.head.appendChild(e)});
+const sndFile=f=>new Promise((ok,ng)=>{const e=document.createElement('script');e.src=({"se": "snd/se-97ccf854b6.js", "se2": "snd/se2-5e88b83220.js", "bgm_s0": "snd/bgm_s0-2c9b3fed3e.js", "bgm_s1": "snd/bgm_s1-1e7897de7f.js", "bgm_s2": "snd/bgm_s2-d584967b54.js", "bgm_s3": "snd/bgm_s3-84bf76ec6e.js", "bgm_boss": "snd/bgm_boss-1e335fd4bb.js"})[f];e.onload=()=>{e.remove();ok()};e.onerror=()=>{e.remove();ng(Error(f))};document.head.appendChild(e)});
 const sndBytes=n=>{const b=atob(SND[n]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);delete SND[n];return a.buffer};
 const A={on:true,ctx:null,n:0,st:0,
  init(){if(this.ctx){this.ctx.resume();this.load();return}try{const c=this.ctx=new(window.AudioContext||webkitAudioContext)();this.out=c.createGain();this.out.gain.value=this.on?.7:0;const k=c.createDynamicsCompressor();k.threshold.value=-9;k.ratio.value=6;k.attack.value=.004;k.release.value=.22;const pg=c.createGain(),sc=c.createWaveShaper(),cu=new Float32Array(1025);pg.gain.value=.5;for(let i=0;i<1025;i++)cu[i]=Math.tanh((i/512-1)*2)*.97;sc.curve=cu;this.out.connect(k).connect(pg).connect(sc).connect(c.destination);
@@ -43,6 +43,7 @@ const A={on:true,ctx:null,n:0,st:0,
  // 補給機：飛来の合図、打鍵、接続の金属音と流れる燃料、満タンの知らせ
  tk(k){if(!this.ok())return;const t=this.ctx.currentTime;if(k==='tick')this.osc('triangle',1320,1320,.05,.16,t);else if(k==='ok')for(let i=0;i<2;i++)this.osc('sine',[880,1320][i],[880,1320][i],.16,.16,t+i*.09);else if(this.play('tk'+k,{call:.75,dock:1,full:.8}[k]))this.duck(.5,k==='dock'?1.6:.8)},
  // 艦砲の轟きと、近いヘリのローター音
+ groan(v,x){if(this.ok()&&this.play('groan',v,{pan:x}))this.duck(.6,2)},
  naval(v,x){if(this.ok()){this.play('naval',v,{pan:x})}},
  rotor(v){if(!this.ctx)return;if(!this.rv){if(!v||!this.buf.rotor)return;const c=this.ctx,s=c.createBufferSource();s.buffer=this.buf.rotor;s.loop=true;s.loopStart=.1;s.loopEnd=2.1;this.rv=c.createGain();this.rv.gain.value=0;s.connect(this.rv).connect(this.out);s.start(0,.1)}this.rv.gain.setTargetAtTime(v,this.ctx.currentTime,.15)},
  radio(){if(this.ok()){this.noise('bandpass',2400,2000,.09,.14,0,0,2);this.osc('sine',1300,1300,.05,.03)}},
