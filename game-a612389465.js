@@ -101,8 +101,8 @@ function type(c){if(G.state!=='play'||G.cine||G.end)return;if(c==='n'&&G.t-G.nAt
  let e=G.lock;if(!e){e=alive().filter(e=>e.p>.03&&e.w.can(c)).sort((a,b)=>((a.skip||0)>G.t)-((b.skip||0)>G.t)||(b.w.rest[0]===c)-(a.w.rest[0]===c)||b.p-a.p)[0];if(e){G.lock=e;e.lk=0;if(e.w.rest.length>1)A.lock()}}
  // 打ち始めが同じ綴りになる敵がいるとき、続きが合う方へ狙いを移す（zi+kan なら「地震」から「時間」へ）
  let ok=false;
- if(e&&e.w.show&&e.w.done&&!e.w.can(c)){const seq=e.w.done+c,o=alive().filter(x=>x!==e&&x.p>.03&&x.w.show&&!x.w.done).sort((x,y)=>y.p-x.p).find(x=>{const w=new Word(x.w.show,x.w.k);for(const q of seq)if(w.fin||!w.type(q))return false;return true});if(o){for(const q of e.w.done)o.w.type(q);e.w.reset();e=G.lock=o;e.lk=0;A.lock()}}
- G.keys++;if(e&&e.w.type(c))ok=true;if(!ok){if(e){const k=e.w.rest[0];G.bad[k]=(G.bad[k]||0)+1;e.err=1}G.combo=0;G.gauge=Math.max(0,G.gauge-2);A.miss();hud();return}
+ if(e&&e.w.show&&e.w.done&&!e.w.can(c)){const seq=e.w.done+c,o=alive().filter(x=>x!==e&&x.p>.03&&x.w.show&&!x.w.done).sort((x,y)=>y.p-x.p).find(x=>{const w=new Word(x.w.show,x.w.k);for(const q of seq)if(w.fin||!w.type(q))return false;return true});if(o){const lg=e.w.lg;for(const q of e.w.done)o.w.type(q);e.w.reset();o.w.lg=lg;e=G.lock=o;e.lk=0;A.lock()}}
+ G.keys++;if(e&&e.w.type(c)){ok=true;AN.hit(e.w)}if(!ok){if(e){AN.miss(e.w);const k=e.w.rest[0];G.bad[k]=(G.bad[k]||0)+1;e.err=1}G.combo=0;G.gauge=Math.max(0,G.gauge-2);A.miss();hud();return}
  G.hit++;G.combo++;G.maxC=Math.max(G.maxC,G.combo);G.gauge=Math.min(60,G.gauge+1);e.pop=1;if(!e.tk)e.hit=Math.max(e.hit,.25);if(e.tk)A.tk('tick');else{A.key(e.w.done.length);vulcan(e)}
  if(!e.tk)for(let i=0;i<4;i++){const d=gx();PX.add({x:e.x,y:e.y,z:e.z+4,vx:d[0]*60,vy:d[1]*60,vz:d[2]*60,w:.05,s:.3+e.D*.0006,s2:.1,l:.3,c:[9,6,2],k:4,st:.06})}
  if(G.combo===40||G.combo===100)G.ban={t:0,a:G.combo+'コンボ'};
@@ -118,6 +118,7 @@ function vulcan(e){G.gun=.22;for(let i=0;i<5;i++)G.q.push({t:G.t+.012+i*.018,f()
   if(i%2)PX.add({x:m[0],y:m[1]+.1,z:m[2]-.3,vx:R(-1,0),vy:R(.3,1.5),vz:0,w:.10,s:.16,s2:.8,l:.3,c:smoke(),a:.26,vr:R(-2,2)})}})}
 function unlock(skip){if(skip&&G.lock)G.lock.skip=G.t+4;if(G.lock){if(!G.lock.b)G.lock.w.reset();G.lock=null}} // 要塞の長い文だけは、護衛機を撃ちに離れても打った所まで残す
 addEventListener('keydown',ev=>{if(ev.ctrlKey||ev.metaKey||ev.altKey)return;let k=ev.key;if((k==='Process'||k.length>1)&&/^Key[A-Z]$/.test(ev.code))k=ev.code[3];
+ if(AN.open){if(k==='Escape'){ev.preventDefault();AN.show(false)}return}
  if(k==='Escape'){ev.preventDefault();if(ev.repeat)return;if(G.state==='play'){if(G.lock){unlock(1);G.esc=performance.now();A.cancel()}else if(performance.now()-(G.esc||0)>350)pause()}else if(G.state==='pause')resume();return}
  if(G.state!=='play'){if(k==='Enter'&&!ev.repeat&&!ev.target.closest?.('button')){if(G.state==='title')start();else if(G.state==='over'&&performance.now()-G.oAt>900)start();else if(G.state==='pause')resume()}return}
  if(k===' '||k==='Enter'){ev.preventDefault();if(!ev.repeat)special();return}if(k==='Backspace'){ev.preventDefault();if(G.lock){unlock(1);A.cancel()}return}
@@ -220,13 +221,13 @@ function resize(){const r=$('stage').getBoundingClientRect();HW=Math.max(280,r.w
 function hud(){if(G.demo)return;$('score').textContent=G.score.toLocaleString();$('wave').textContent=STG[G.stage].name+(G.wv<0?'':G.wv===3?(G.stage===SEA?'　空母戦':'　要塞戦'):'　第'+(G.wv+1)+'波');$('cb').hidden=G.combo<5;$('combo').textContent=G.combo}
 function show(s){G.state=s;$('cut').classList.remove('on');for(const i of['title','pause','over'])$(i).hidden=i!==s;$('hud').hidden=s==='title'||s==='over';$('bPause').hidden=s!=='play';$('kb').hidden=!(touch&&s==='play');$('deck').hidden=s!=='play'&&s!=='dying';$('hud').hidden=$('deck').hidden;$('tools').hidden=s==='play';resize()}
 function best(){const b=store.get('best',{})[mode+lv+st0];$('best').textContent=b?'最高記録　'+b.toLocaleString()+' 点':'';$('modeN').textContent={ja:'漢字とかなをローマ字で打つ',en:'短い語から長い語まで',ch:'キーを1つずつ。指ならしに'}[mode];$('lvN').textContent=['ゆっくり近づく。敵は少なめ','ほどよい速さと数','速く、数も多い。被弾も重い'][lv]}
-function start(){A.init();document.activeElement?.blur();G.dead=0;PL.visible=true;G.oz=OZ[st0];setStage(st0);reset(false);G.cnt=st0*4;G.boss=false;show('play');A.stopM(.1);hud()}
+function start(){A.init();document.activeElement?.blur();G.dead=0;PL.visible=true;G.oz=OZ[st0];setStage(st0);reset(false);AN.reset();G.cnt=st0*4;G.boss=false;show('play');A.stopM(.1);hud()}
 function habitUI(){const l=HB.list();$('bHab').textContent='打ち方の学習 '+(HB.on?'オン':'オフ');$('hab').textContent=!HB.on?'標準の綴り（ji、shi、chi など）で表示します。':l.length?'覚えた打ち方：'+l.join('、'):'まだ標準と違う打ち方は見つかっていません。';$('bHabR').disabled=!Object.keys(HB.d).length}
-function pause(){habitUI();show('pause');A.wind(0)}function resume(){A.init();document.activeElement?.blur();show('play')}
-function title(){G.title={i:0,t:0};PL.visible=true;setStage(st0);reset(true);G.roll=0;show('title');best()}
+function pause(){habitUI();show('pause');A.wind(0)}function resume(){A.init();document.activeElement?.blur();AN.cut=1;show('play')}
+function title(){AN.save();G.title={i:0,t:0};PL.visible=true;setStage(st0);reset(true);G.roll=0;show('title');best()}
 function finish(win){const acc=G.keys?G.hit/G.keys:0,kpm=G.playT>1?G.hit/G.playT*60:0,p=kpm*acc*acc*(win?1.15:1),rk=p>=300?'S':p>=210?'A':p>=140?'B':p>=75?'C':'D';if(win)G.score+=Math.max(0,G.hp)*200;const b=store.get('best',{}),k=mode+lv+st0,nw=G.score>(b[k]||0);if(nw){b[k]=G.score;store.set('best',b)}
- const bad=Object.entries(G.bad).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0].toUpperCase()).join(' ')||'なし';$('oT').textContent=win?'作戦完了':'撃墜された';$('rank').textContent=rk;$('oS').textContent=G.score.toLocaleString()+' 点'+(nw&&G.score?'　新記録':'');
- $('stats').innerHTML=[['撃墜数',G.kills],['到達空域',STG[G.stage].name],['最大コンボ',G.maxC],['正確さ',Math.round(acc*100)+'%'],['1分あたり打鍵',Math.round(kpm)],['苦手なキー',bad]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');G.oAt=performance.now();for(const e of G.en)drop(e);G.en=[];for(const m of G.mi)X.s.remove(m.m);G.mi=[];HV.cv&&cvShow(0);G.demo=true;PL.visible=true;G.fade=0;show('over')}
+ AN.save();const bad=AN.weak().join(' ')||'なし';$('oT').textContent=win?'作戦完了':'撃墜された';$('rank').textContent=rk;$('oS').textContent=G.score.toLocaleString()+' 点'+(nw&&G.score?'　新記録':'');
+ $('stats').innerHTML=[['撃墜数',G.kills],['到達空域',STG[G.stage].name],['最大コンボ',G.maxC],['正確さ',Math.round(acc*100)+'%'],['1分あたり打鍵',Math.round(kpm)],['苦手な文字',bad]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');G.oAt=performance.now();for(const e of G.en)drop(e);G.en=[];for(const m of G.mi)X.s.remove(m.m);G.mi=[];HV.cv&&cvShow(0);G.demo=true;PL.visible=true;G.fade=0;show('over')}
 $('kb').innerHTML=['qwertyuiop','asdfghjkl-','zxcvbnm'].map((r,i)=>'<div>'+(i===2?'<button class="w" data-k="back">解除</button>':'')+[...r].map(c=>`<button data-k="${c}">${c}</button>`).join('')+(i===2?'<button class="w" data-k="sp">全弾</button>':'')+'</div>').join('');
 $('kb').addEventListener('pointerdown',e=>{const k=e.target.dataset?.k;if(!k)return;e.preventDefault();k==='sp'?special():k==='back'?unlock(1):type(k)});
 for(const[id,get,set]of[['mode',()=>mode,v=>mode=v],['lv',()=>lv,v=>lv=+v],['stage0',()=>st0,v=>{st0=+v;if(G.state==='title'){G.title.t=0;setStage(st0)}}]]){const i=document.querySelector(`#${id} input[value="${get()}"]`);if(i)i.checked=true;$(id).addEventListener('change',e=>{set(e.target.value);store.set(id==='stage0'?'stage':id,get());best()})}

@@ -57,9 +57,9 @@ class Word{
   // 表記のどこまで打ったか（0〜表記の文字数、小数あり）。かなは1字ずつ、漢字は読みの長さで割り振る
   prog(){if(!this.map)this.map=align(this.show,this.k);if(this.fin)return this.map[this.k.length];const s=this.st[0];if(!s.r)return this.map[this.k.length];const p=s.b+(s.q-s.b)*s.i/s.r.length,f=p|0,m=this.map;return m[f]+((m[f+1]??m[f])-m[f])*(p-f)}
   can(c){return this.st.some(s=>s.r[s.i]===c)}
-  type(c){const n=[];for(const s of this.st)if(s.r[s.i]===c){if(s.i+1<s.r.length)n.push({...s,i:s.i+1});else n.push(...this.at(s.q,{l:s.l,p:s.h}))}
-    if(!n.length)return false;this.done+=c;const e=n.find(s=>s.end);if(e){this.fin=true;this.rest='';this.path=[];for(let h=e.h;h;h=h.p)this.path.unshift(...(h.l||[]));return true}this.st=n;this.hint();return true}
-  reset(){this.done='';this.st=this.at(0);this.hint()}
+  type(c){const n=[];for(const s of this.st)if(s.r[s.i]===c){if(s.i+1<s.r.length)n.push({...s,i:s.i+1});else n.push(...this.at(s.q,{l:s.l,p:s.h,b:s.b,q:s.q,n:s.r.length}))}
+    if(!n.length)return false;this.done+=c;const e=n.find(s=>s.end);if(e){this.fin=true;this.rest='';this.path=[];this.seg=[];for(let h=e.h;h;h=h.p){this.path.unshift(...(h.l||[]));this.seg.unshift([h.b,h.q,h.n])}return true}this.st=n;this.hint();return true}
+  reset(){this.done='';this.lg=null;this.st=this.at(0);this.hint()}
 }
 /* 表記と読みの対応表：読みのi文字目までが、表記の何文字目までに当たるか */
 function align(show,k){const S=[...show],H=S.map(c=>toHira(c)),kn=c=>/[ぁ-ゖー]/.test(c),kj=c=>/[一-鿿々〆ヵヶ0-9０-９A-Za-z]/.test(c),runs=[];
